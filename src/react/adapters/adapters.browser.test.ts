@@ -12,6 +12,7 @@ declare module 'vitest/browser' {
 }
 
 afterEach(() => {
+  vi.useRealTimers();
   document.body.replaceChildren();
   vi.restoreAllMocks();
 });
@@ -175,13 +176,18 @@ describe('browserFileSaver', () => {
     const create = vi.spyOn(URL, 'createObjectURL');
     const revoke = vi.spyOn(URL, 'revokeObjectURL');
     await commands.watchForDownload();
+    // Faked while saving only, to run the release without waiting for it.
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
 
     await browserFileSaver.save({ name: 'table.csv', mimeType: 'text/csv', data });
 
+    // The download has been started but not necessarily read: the URL must still be there.
+    expect(revoke).not.toHaveBeenCalled();
     const download = await commands.takeDownload();
     expect(download.name).toBe('table.csv');
     expect(download.bytes).toEqual(Array.from(new TextEncoder().encode('a,é\r\n')));
     expect(create.mock.calls[0]?.[0]).toHaveProperty('type', 'text/csv');
+    vi.runAllTimers();
     expect(revoke).toHaveBeenCalledExactlyOnceWith(create.mock.results[0]?.value);
     expect(document.querySelector('a')).toBeNull();
   });

@@ -2,11 +2,11 @@
  * Keeps the README honest: its code blocks are the files of `examples/`, which are run here (and
  * type-checked, by `npm run typecheck` and against the built package by `npm run check:package`).
  */
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toBlob } from 'html-to-image';
 import { readdirSync, readFileSync } from 'node:fs';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CustomExporter } from '../../examples/CustomExporter';
 import { Parts } from '../../examples/Parts';
 import { QuickStart } from '../../examples/QuickStart';
@@ -81,22 +81,35 @@ describe('the README examples', () => {
     expect(screen.getByRole('region', { name: /^Alignment of / })).toBeInTheDocument();
   });
 
-  it('CustomExporter renders images with its own exporter', async () => {
+  describe('CustomExporter', () => {
     // jsdom has neither object URLs nor downloads.
-    URL.createObjectURL = () => 'blob:image';
-    URL.revokeObjectURL = () => {};
-    const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    render(<CustomExporter report={report} />);
-    await settle();
-
-    await userEvent.click(screen.getAllByRole('button', { name: 'PNG' })[0]!);
-
-    expect(toBlob).toHaveBeenCalledExactlyOnceWith(expect.any(HTMLElement), {
-      type: 'image/png',
-      pixelRatio: 3,
+    beforeEach(() => {
+      URL.createObjectURL = () => 'blob:image';
+      URL.revokeObjectURL = () => {};
     });
-    expect(download).toHaveBeenCalledOnce();
-    Reflect.deleteProperty(URL, 'createObjectURL');
-    Reflect.deleteProperty(URL, 'revokeObjectURL');
+
+    afterEach(() => {
+      // The saver releases the URL later: run that while there is still something to call.
+      vi.runOnlyPendingTimers();
+      vi.useRealTimers();
+      Reflect.deleteProperty(URL, 'createObjectURL');
+      Reflect.deleteProperty(URL, 'revokeObjectURL');
+    });
+
+    it('renders images with its own exporter', async () => {
+      const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+      render(<CustomExporter report={report} />);
+      await settle();
+      vi.useFakeTimers({ toFake: ['setTimeout'] });
+
+      fireEvent.click(screen.getAllByRole('button', { name: 'PNG' })[0]!);
+      await settle();
+
+      expect(toBlob).toHaveBeenCalledExactlyOnceWith(expect.any(HTMLElement), {
+        type: 'image/png',
+        pixelRatio: 3,
+      });
+      expect(download).toHaveBeenCalledOnce();
+    });
   });
 });

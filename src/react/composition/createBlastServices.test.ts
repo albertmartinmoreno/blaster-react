@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { fakeParser, recordingFileSaver } from '../../core/application/testFakes';
 import { read } from '../../core/parsers/testSupport';
 import { BlastLoadError, ExportError, type Query } from '../../core/index';
@@ -85,20 +85,61 @@ describe('readSource', () => {
 });
 
 describe('browserFileSaver', () => {
-  it('rejects with ExportError when the download cannot be started', async () => {
+  const file = { name: 'a.csv', mimeType: 'text/csv', data: 'a' };
+  let revoke: Mock<(url: string) => void>;
+
+  // jsdom has no object URLs, so there is nothing to spy on.
+  beforeEach(() => {
+    vi.useFakeTimers();
+    revoke = vi.fn();
+    URL.createObjectURL = () => 'blob:file';
+    URL.revokeObjectURL = revoke;
+  });
+
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+    Reflect.deleteProperty(URL, 'createObjectURL');
+    Reflect.deleteProperty(URL, 'revokeObjectURL');
+  });
+
+  it('releases the object URL only some seconds after starting the download', async () => {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    await browserFileSaver.save(file);
+
+    expect(click).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(1000);
+    expect(revoke).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(9000);
+    expect(revoke).toHaveBeenCalledExactlyOnceWith('blob:file');
+  });
+
+  it('releases the object URL of a download that could not be started', async () => {
     const cause = new Error('blocked');
-    // jsdom has no object URLs, so there is nothing to spy on.
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {
+      throw cause;
+    });
+
+    const saving = browserFileSaver.save(file);
+
+    await expect(saving).rejects.toBeInstanceOf(ExportError);
+    await expect(saving).rejects.toHaveProperty('cause', cause);
+    vi.runAllTimers();
+    expect(revoke).toHaveBeenCalledExactlyOnceWith('blob:file');
+  });
+
+  it('rejects with ExportError when there is no object URL to make', async () => {
+    const cause = new Error('blocked');
     URL.createObjectURL = () => {
       throw cause;
     };
 
-    try {
-      const saving = browserFileSaver.save({ name: 'a.csv', mimeType: 'text/csv', data: 'a' });
+    const saving = browserFileSaver.save(file);
 
-      await expect(saving).rejects.toBeInstanceOf(ExportError);
-      await expect(saving).rejects.toHaveProperty('cause', cause);
-    } finally {
-      Reflect.deleteProperty(URL, 'createObjectURL');
-    }
+    await expect(saving).rejects.toBeInstanceOf(ExportError);
+    await expect(saving).rejects.toHaveProperty('cause', cause);
+    vi.runAllTimers();
+    expect(revoke).not.toHaveBeenCalled();
   });
 });
