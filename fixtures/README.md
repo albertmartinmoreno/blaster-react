@@ -84,7 +84,9 @@ table does: `Hsp.score` is the rounded bit score from text and `Hsp_bit-score` (
 
 The parsers can also differ where BLAST itself writes different things: an untitled protein in a
 database built with `-parse_seqids` is `unnamed protein product` in text and untitled in XML, and
-filtered residues of a `tblastx` query are lowercase in text and `X` in XML.
+filtered residues of a `tblastx` query are lowercase in text and `X` in XML. A definition that literally
+contains `&amp;` stays `&amp;` in text but decodes to `&` in XML, because BLAST+ does not escape it
+again.
 
 ### Upstream behavior worth knowing
 

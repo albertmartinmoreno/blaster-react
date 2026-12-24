@@ -169,6 +169,13 @@ function canParse(text: string): boolean {
   return text.includes('<BlastOutput');
 }
 
+/** The queries of one `<BlastOutput>` document. */
+function parseDocument(root: string): Query[] {
+  const queries = elements(root, 'Iteration').map(parseQuery);
+  if (queries.length === 0) fail('No <Iteration> found');
+  return queries;
+}
+
 /** Parser for the XML report (`-outfmt 5`). */
 export const xmlParser: BlastParser = {
   format: 'xml',
@@ -178,9 +185,9 @@ export const xmlParser: BlastParser = {
   parse(text) {
     const report = normalizeText(text);
     if (!canParse(report)) fail('Not a BLAST XML report');
-    const root = container(report, 'BlastOutput');
-    const queries = elements(root, 'Iteration').map(parseQuery);
-    if (queries.length === 0) fail('No <Iteration> found');
+    // Concatenated reports hold one document each; their queries all count.
+    const queries = elements(report, 'BlastOutput').flatMap(parseDocument);
+    if (queries.length === 0) fail('No <BlastOutput> element found');
     return { queries };
   },
 };

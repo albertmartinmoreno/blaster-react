@@ -64,6 +64,14 @@ describe('textParser.parse', () => {
     ]);
   });
 
+  it('collects the queries of concatenated reports in order', () => {
+    const parts = ['blastp-basic', 'blastp-two-queries'];
+    const report = parts.map((run) => read(`generated/${run}.txt`)).join('');
+    const { queries } = textParser.parse(report);
+    expect(queries).toHaveLength(3);
+    expect(queries).toEqual(parts.flatMap((run) => parseRun(run).queries));
+  });
+
   it('keeps a query without hits', () => {
     const { queries } = parseRun('blastp-no-hits');
     expect(queries).toHaveLength(1);

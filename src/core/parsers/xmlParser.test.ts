@@ -50,6 +50,24 @@ describe('xmlParser.parse', () => {
     expect(xmlParser.parse(variant)).toEqual(xmlParser.parse(basic));
   });
 
+  it.each([
+    ['the same report twice', ['blastp-basic', 'blastp-basic'], 2],
+    ['two different reports', ['blastp-basic', 'blastp-two-queries'], 3],
+  ])('collects the queries of %s, concatenated, in order', (_name, parts, count) => {
+    const report = parts.map((run) => read(`generated/${run}.xml`)).join('');
+    const { queries } = xmlParser.parse(report);
+    expect(queries).toHaveLength(count);
+    expect(queries).toEqual(parts.flatMap((run) => parseRun(run).queries));
+  });
+
+  it.each([
+    ['an unclosed <Hit>', damaged('</Hit>', '')],
+    ['no iterations', '<BlastOutput></BlastOutput>'],
+    ['no closing root', damaged('</BlastOutput>', '')],
+  ])('rejects a concatenation whose second report has %s', (_name, second) => {
+    failure(basic + second);
+  });
+
   it('decodes XML entities', () => {
     const report = damaged(
       '<Hit_def>close homolog</Hit_def>',
