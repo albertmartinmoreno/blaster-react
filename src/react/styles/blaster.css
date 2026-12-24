@@ -13,6 +13,8 @@
  *   --blaster-row-hover   hovered hit
  *   --blaster-radius      corner radius
  *   --blaster-gap         space between controls
+ *   --blaster-gray-1 to --blaster-gray-5
+ *                         grayscale palette of the graphic, from the weakest matches to the strongest
  *
  * The --_blaster-* variables are private: they hold the defaults of the light and dark themes. The
  * selectors have no specificity, so that any rule of the page beats them.
@@ -29,6 +31,11 @@
   --_blaster-radius: 4px;
   --_blaster-gap: 0.5rem;
   --_blaster-error: #a4251a;
+  --_blaster-gray-1: #bcbcbc;
+  --_blaster-gray-2: #989898;
+  --_blaster-gray-3: #747474;
+  --_blaster-gray-4: #565656;
+  --_blaster-gray-5: #343434;
   color-scheme: light;
 }
 
@@ -41,6 +48,11 @@
     --_blaster-accent: #78aeed;
     --_blaster-row-hover: rgb(255 255 255 / 0.1);
     --_blaster-error: #ff9c8f;
+    --_blaster-gray-1: #565656;
+    --_blaster-gray-2: #747474;
+    --_blaster-gray-3: #989898;
+    --_blaster-gray-4: #bcbcbc;
+    --_blaster-gray-5: #e0e0e0;
     color-scheme: dark;
   }
 }
@@ -53,6 +65,11 @@
   --_blaster-accent: #78aeed;
   --_blaster-row-hover: rgb(255 255 255 / 0.1);
   --_blaster-error: #ff9c8f;
+  --_blaster-gray-1: #565656;
+  --_blaster-gray-2: #747474;
+  --_blaster-gray-3: #989898;
+  --_blaster-gray-4: #bcbcbc;
+  --_blaster-gray-5: #e0e0e0;
   color-scheme: dark;
 }
 

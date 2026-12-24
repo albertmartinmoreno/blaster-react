@@ -383,6 +383,7 @@ Two more size the graphic: `--blaster-graphic-max-height` and `--blaster-graphic
 | XML `<Iteration>` without `<Iteration_hits>` (optional in the DTD) | a query with zero hits; with a `<Hit>` element present, `BlastParseError` |
 | Text query id or word longer than the line | BLAST+ cuts it (after a comma, after a hyphen or at 68 characters); the parts are joined without a space. A space-free line of exactly 68 characters is read as cut, although it may have ended at a space. `>` lines are only wrapped after spaces |
 | XML of a `-parse_deflines` search: the query id is in `<Iteration_query-ID>` | an id other than `Query_N` names the query, followed by the definition; `unnamed protein product` and `No definition line` count as none. The ids of merged definitions stay as written, as on the text `Query=` line |
+| Grayscale palette in a dark theme | the shades come from theme variables, reversed in dark so that the strongest matches contrast most; outside `.blaster-root`, the light ones |
 | BLAST XML2 (`<BlastOutput2>`) | `UnsupportedFormatError` |
 | Negative or non-finite score or e-value; identities, positives or gaps negative, fractional or above the alignment length; XML counts or coordinates that are not plain integers | `BlastParseError` |
 | Text `Positives` / `Gaps` field | absent: falls back (identities / 0); present but malformed: `BlastParseError` |
@@ -473,3 +474,4 @@ person is still owed before the first release.
 | 29 | A text hit is delimited by `>` and its `Length=` line, not by `>` alone | every `>` line starts a hit | BLAST+ wraps a title before a `>` inside it |
 | 30 | A parsed XML query id is composed with its definition like a hit's, without rewriting merged ids | rewrite them as for hits | the text report rewrites them on `>` lines only, and both formats must agree |
 | 31 | Where a text `Query=` line could end at a space or inside a token, read it as cut | read it as a space | an id longer than the line stays whole; one of exactly the width is rarer |
+| 32 | The grayscale shades are theme variables with public `--blaster-gray-N` inputs; the colour palette is fixed | one ramp for both themes; a dark ramp in the public constants | `#343434` on the dark background is 1.3:1; `BUCKET_COLORS` stays as published and upstream's colours as they are |

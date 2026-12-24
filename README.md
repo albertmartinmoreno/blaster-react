@@ -269,6 +269,7 @@ class `blaster-root`, on a single part, or inline. They apply in the light and d
 | `--blaster-row-hover` | Hovered hit                            |
 | `--blaster-radius`  | Corner radius                            |
 | `--blaster-gap`     | Space between controls                   |
+| `--blaster-gray-1` to `--blaster-gray-5` | Grayscale palette of the graphic, from the weakest matches to the strongest |
 
 Two more control the graphic: `--blaster-graphic-max-height` (default `30rem`, then it scrolls) and
 `--blaster-graphic-font-size` (default `14px`).
@@ -288,6 +289,12 @@ The viewer follows the operating system's light or dark preference. The `theme` 
 `data-theme="light"` / `data-theme="dark"` on the `blaster-root` element, forces one. When you compose
 the parts yourself, wrap them in an element with class `blaster-root` to get the themes. All class
 names start with `blaster-`.
+
+In the grayscale palette the strongest matches are the ones that stand out most from the background:
+darkest in the light theme, lightest in the dark one. A part used outside `blaster-root` has the
+light shades. If you set `--blaster-bg` to a dark colour under the light theme, set the shades too.
+The colour palette is the same in both themes, and so is `BUCKET_COLORS`, whose `grayscale` entry
+holds the light shades.
 
 ## Supported input
 

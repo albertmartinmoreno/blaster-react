@@ -6,9 +6,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { commands, page } from 'vitest/browser';
 import source from '../../../fixtures/generated/blastp-two-queries.xml?raw';
 import { BlastProvider } from '../composition/BlastProvider';
+import { createBlastServices } from '../composition/createBlastServices';
 import '../styles/blaster.css';
 import { AlignmentsTable } from './AlignmentsTable';
+import { AlignmentsGraphic } from './AlignmentsGraphic';
 import { BlastViewer } from './BlastViewer';
+import { fakeServices, hit, hsp, query } from './testSupport';
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
@@ -122,6 +125,119 @@ describe('BlastViewer theming', () => {
     expect(texts.length).toBeGreaterThan(0);
     for (const text of texts) {
       expect(contrast(getComputedStyle(text).fill, background())).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+/** One hit for each score bucket, the weakest first. */
+const everyBucket = () =>
+  fakeServices(
+    query(
+      'main',
+      100,
+      ...[30, 45, 60, 100, 300].map((score) => hit(`hit ${score}`, hsp(20, 80, { score }))),
+    ),
+  );
+
+const LIGHT_GRAYS = [188, 152, 116, 86, 52].map((level) => `rgb(${level}, ${level}, ${level})`);
+
+const paletteButton = () =>
+  [...document.querySelectorAll('button')].find((b) => b.textContent?.startsWith('Palette'))!;
+
+const fillsOf = (selector: string) =>
+  [...document.querySelectorAll(selector)].map((element) => getComputedStyle(element).fill);
+
+const barFills = () => ({
+  legend: fillsOf('[data-legend] rect'),
+  queryBar: fillsOf('[data-query-bar]')[0]!,
+  hits: fillsOf('g[data-hit-index] rect'),
+});
+
+async function mountBuckets(theme?: 'light' | 'dark') {
+  await page.viewport(1000, 900);
+  document.body.style.margin = '0';
+  // The real exporter, for the report above.
+  const services = { ...createBlastServices(), loadReport: everyBucket().loadReport };
+  render(<BlastViewer source="report" services={services} theme={theme} />);
+  await act(async () => {});
+}
+
+const themes = [
+  ['the system is light', 'light', undefined],
+  ['the system is dark', 'dark', undefined],
+  ['dark is forced', 'light', 'dark'],
+  ['light is forced on a dark system', 'dark', 'light'],
+] as const;
+
+describe('AlignmentsGraphic grayscale', () => {
+  it.each(themes)('shows the strongest matches best when %s', async (_, system, theme) => {
+    await commands.emulateColorScheme(system);
+    await mountBuckets(theme);
+
+    await userEvent.click(paletteButton());
+
+    const { legend, queryBar, hits } = barFills();
+    expect(hits).toEqual(legend);
+    expect(queryBar).toBe(legend[4]);
+    const ratios = legend.map((fill) => contrast(fill, background()));
+    expect(ratios[4]).toBeGreaterThanOrEqual(3);
+    expect(ratios).toEqual([...ratios].sort((a, b) => a - b));
+    const dark = background() === `rgb(${DARK_BG.join(', ')})`;
+    expect(dark).toBe((theme ?? system) === 'dark');
+    if (!dark) expect(legend).toEqual(LIGHT_GRAYS);
+  });
+
+  it('keeps the light ramp in a part used without the viewer', async () => {
+    await commands.emulateColorScheme('dark');
+    render(
+      <BlastProvider source="report" services={everyBucket()}>
+        <AlignmentsGraphic />
+      </BlastProvider>,
+    );
+    await act(async () => {});
+
+    await userEvent.click(paletteButton());
+
+    expect(barFills()).toEqual({ legend: LIGHT_GRAYS, queryBar: LIGHT_GRAYS[4], hits: LIGHT_GRAYS });
+  });
+
+  it.each(['light', 'dark'] as const)('takes the shades a consumer sets in %s', async (theme) => {
+    await mountBuckets(theme);
+    await userEvent.click(paletteButton());
+
+    find('.blaster-root').style.setProperty('--blaster-gray-5', 'rgb(1, 2, 3)');
+
+    const { legend, queryBar, hits } = barFills();
+    expect([legend[4], queryBar, hits[4]]).toEqual(Array(3).fill('rgb(1, 2, 3)'));
+  });
+
+  it.each(
+    (['light', 'dark'] as const).flatMap((theme) => [
+      ['PNG', theme] as const,
+      ['JPEG', theme] as const,
+    ]),
+  )('saves a %s in %s with the shades on screen', async (format, theme) => {
+    await mountBuckets(theme);
+    await userEvent.click(paletteButton());
+    const content = find('.blaster-graphic-content').getBoundingClientRect();
+    // The middle of every bar, the legend's and the query's included.
+    const bars = [...document.querySelectorAll('.blaster-graphic-svg rect')].map((bar) => {
+      const { x, y, width, height } = bar.getBoundingClientRect();
+      return {
+        x: (x + width / 2 - content.x) / content.width,
+        y: (y + height / 2 - content.y) / content.height,
+        rgb: getComputedStyle(bar).fill.match(/\d+/g)!.map(Number),
+      };
+    });
+    expect(bars).toHaveLength(11);
+
+    const image = await exportImage('.blaster-graphic', format);
+
+    for (const { x, y, rgb } of bars) {
+      const pixel =
+        image.pixels[Math.floor(y * image.height) * image.width + Math.floor(x * image.width)]!;
+      // JPEG is lossy.
+      expect(near(pixel, rgb, format === 'PNG' ? 1 : 6), `${pixel} is not ${rgb}`).toBe(true);
     }
   });
 });

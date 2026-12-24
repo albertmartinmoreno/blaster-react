@@ -74,6 +74,10 @@ const fills = () => rows().map((row) => rects(row)[0]!.getAttribute('fill'));
 const legend = () => document.querySelector('[data-legend]')!;
 const legendLabels = () => [...legend().querySelectorAll('text')].map((text) => text.textContent);
 const legendFills = () => rects(legend()).map((rect) => rect.getAttribute('fill'));
+/** The grayscale fills, which the theme can set: what each rectangle's style asks for. */
+const shadesOf = (elements: Element[]) => elements.map((e) => (e as SVGElement).style.fill);
+const legendShades = () => shadesOf(rects(legend()));
+const shades = () => shadesOf(rows().map((row) => rects(row)[0]!));
 const statusLine = () => document.querySelector('.blaster-graphic-detail')!;
 const button = (name: string) => screen.getByRole('button', { name });
 const hitIndex = () => screen.getByTestId('hit-index').textContent;
@@ -154,8 +158,13 @@ describe('AlignmentsGraphic', () => {
     await userEvent.click(palette());
     expect(palette()).toHaveTextContent('Palette: Grayscale');
     expect(palette()).toHaveAttribute('aria-pressed', 'true');
-    expect(legendFills()).toEqual(grayscale);
-    expect(fills()).toEqual([grayscale[1], grayscale[4]]);
+    // The shade of a bucket is the consumer's, else the theme's, else the one of the light theme.
+    const gray = grayscale.map(
+      (hex, i) => `var(--blaster-gray-${i + 1}, var(--_blaster-gray-${i + 1}, ${hex}))`,
+    );
+    expect(legendShades()).toEqual(gray);
+    expect(shades()).toEqual([gray[1], gray[4]]);
+    expect(shadesOf([document.querySelector('[data-query-bar]')!])).toEqual([gray[4]]);
   });
 
   it.each([

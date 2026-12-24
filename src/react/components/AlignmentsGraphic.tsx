@@ -31,6 +31,20 @@ const ROWS_Y = 80;
 const ROW_HEIGHT = 32;
 const BAR_HEIGHT = 10;
 
+/**
+ * How a bar of each bucket is painted. The grayscale ramp has to follow the theme, or its darkest
+ * shade, that of the best matches, vanishes on a dark background: the stylesheet gives the shades,
+ * and the light ones of `BUCKET_COLORS` are what is left without it.
+ */
+const PAINTS = {
+  color: BUCKET_COLORS.color.map((fill) => ({ fill })),
+  grayscale: BUCKET_COLORS.grayscale.map((light, i) => ({
+    style: { fill: `var(--blaster-gray-${i + 1}, var(--_blaster-gray-${i + 1}, ${light}))` },
+  })),
+};
+
+type Paint = (typeof PAINTS)['color' | 'grayscale'][number];
+
 const HINT =
   'Hover or focus a row to see its description and scores; select it to show the alignment';
 
@@ -54,7 +68,7 @@ type HitRowProps = {
   index: number;
   hit: Hit;
   name: string;
-  fill: string | undefined;
+  paint: Paint | undefined;
   ranges: readonly Range[];
   queryLength: number;
   selected: boolean;
@@ -68,7 +82,7 @@ const HitRow = memo(function HitRow({
   index,
   hit,
   name,
-  fill,
+  paint,
   ranges,
   queryLength,
   selected,
@@ -113,7 +127,7 @@ const HitRow = memo(function HitRow({
           {...barGeometry(start, end, queryLength)}
           y={y + (ROW_HEIGHT - BAR_HEIGHT) / 2}
           height={BAR_HEIGHT}
-          fill={fill}
+          {...paint}
         />
       ))}
     </g>
@@ -141,7 +155,7 @@ export function AlignmentsGraphic({ className }: { className?: string }) {
         return {
           hit,
           name: `${hit.description}. Score ${formatScore(maxScore)}, E value ${formatEValue(eValue)}`,
-          fill: BUCKET_COLORS[palette][bucket - 1],
+          paint: PAINTS[palette][bucket - 1],
           ranges: mergeOverlappingRanges(hit.hsps.map(hspQueryRange)),
         };
       }),
@@ -149,7 +163,7 @@ export function AlignmentsGraphic({ className }: { className?: string }) {
   );
   if (!query) return null;
 
-  const colors = BUCKET_COLORS[palette];
+  const paints = PAINTS[palette];
   const described =
     rows.find((row) => row.hit === hovered) ?? rows.find((row) => row.hit === focused);
   const height = ROWS_Y + rows.length * ROW_HEIGHT;
@@ -197,7 +211,7 @@ export function AlignmentsGraphic({ className }: { className?: string }) {
                     y={4}
                     width={SWATCH_WIDTH}
                     height={BAR_HEIGHT}
-                    fill={colors[i]}
+                    {...paints[i]}
                   />
                   <text x={(i + 0.5) * SWATCH_WIDTH} y={28} textAnchor="middle">
                     {label}
@@ -211,7 +225,7 @@ export function AlignmentsGraphic({ className }: { className?: string }) {
               y={QUERY_Y}
               width={PLOT_WIDTH}
               height={BAR_HEIGHT}
-              fill={colors[4]}
+              {...paints[4]}
             />
             <g data-scale="">
               {scaleTicks(query.length).map((tick) => {
