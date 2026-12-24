@@ -1,4 +1,5 @@
-export type { BlastParser } from './application/ports';
+export { loadReport } from './application/loadReport';
+export type { BlastParser, FileSaver, ImageExporter } from './application/ports';
 export { hspQueryRange, mergeOverlappingRanges, queryCover } from './domain/coverage';
 export type { Range } from './domain/coverage';
 export {
@@ -8,6 +9,7 @@ export {
   ExportError,
   UnsupportedFormatError,
 } from './domain/errors';
+export { formatEValue, formatPercent, formatScore, formatTotalScore } from './domain/format';
 export type { BlastReport, Hit, Hsp, Query } from './domain/model';
 export { residueColor } from './domain/residues';
 export { BUCKET_COLORS, BUCKET_LABELS, eValueBucket, scoreBucket } from './domain/scoring';
