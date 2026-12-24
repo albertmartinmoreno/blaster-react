@@ -1,12 +1,38 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
-import { BUCKET_COLORS, BUCKET_LABELS, ExportError, type Query } from '../../core/index';
+import {
+  BUCKET_COLORS,
+  BUCKET_LABELS,
+  ExportError,
+  summarizeHit,
+  type Query,
+  type Range,
+} from '../../core/index';
 import { useBlastSelection } from '../hooks/useBlastSelection';
 import { AlignmentsGraphic } from './AlignmentsGraphic';
 import { QuerySelector } from './QuerySelector';
 import { fakeServices, hit, hsp, query, renderLoaded } from './testSupport';
+
+/** A row reads the end of each of its ranges when it renders, so the reads count row renders. */
+const rangeReads = vi.hoisted(() => ({ count: 0 }));
+
+vi.mock('../../core/index', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../core/index')>();
+  return {
+    ...actual,
+    summarizeHit: vi.fn(actual.summarizeHit),
+    mergeOverlappingRanges: (ranges: readonly Range[]) =>
+      actual.mergeOverlappingRanges(ranges).map(({ start, end }) => ({
+        start,
+        get end() {
+          rangeReads.count += 1;
+          return end;
+        },
+      })),
+  };
+});
 
 const HINT =
   'Hover or focus a row to see its description and scores; select it to show the alignment';
@@ -185,6 +211,25 @@ describe('AlignmentsGraphic', () => {
     expect(statusLine()).toHaveTextContent(ALPHA_NAME);
     act(() => button(ALPHA_NAME).blur());
     expect(statusLine()).toHaveTextContent(HINT);
+  });
+
+  it('neither recomputes nor re-renders the rows when one is hovered or focused', async () => {
+    const user = userEvent.setup();
+    await renderGraphic();
+    vi.mocked(summarizeHit).mockClear();
+    rangeReads.count = 0;
+
+    await user.hover(button(BETA_NAME));
+    act(() => button(ALPHA_NAME).focus());
+    await user.unhover(button(BETA_NAME));
+    expect(statusLine()).toHaveTextContent(ALPHA_NAME);
+    expect(summarizeHit).not.toHaveBeenCalled();
+    expect(rangeReads.count).toBe(0);
+
+    // Selecting re-renders only the row concerned, which has a single range.
+    fireEvent.click(button(BETA_NAME));
+    expect(summarizeHit).not.toHaveBeenCalled();
+    expect(rangeReads.count).toBe(1);
   });
 
   it('forgets a row of the previous query', async () => {

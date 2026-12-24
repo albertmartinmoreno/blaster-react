@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { memo, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   BUCKET_COLORS,
   BUCKET_LABELS,
@@ -10,12 +10,16 @@ import {
   scoreBucket,
   summarizeHit,
   type Hit,
+  type Range,
 } from '../../core/index';
 import { useBlastSelection } from '../hooks/useBlastSelection';
 import { useExport } from '../hooks/useExport';
 import { ExportButtons } from './ExportButtons';
 
-/** The drawing is in viewBox units: a plot of fixed width, with a margin so outlines are not cut. */
+/**
+ * The drawing is in viewBox units: a plot of fixed width, with a margin so outlines are not cut. The
+ * stylesheet keeps it at 0.8 CSS px per unit or more, so text and rows are sized for that scale.
+ */
 const PLOT_WIDTH = 1000;
 const MARGIN = 10;
 const SWATCH_WIDTH = PLOT_WIDTH / 5;
@@ -23,7 +27,8 @@ const MIN_RECT_WIDTH = 2;
 const QUERY_Y = 40;
 const SCALE_Y = 68;
 const ROWS_Y = 80;
-const ROW_HEIGHT = 18;
+/** A row's target is one unit less: at least the 24 CSS px of WCAG 2.5.8. */
+const ROW_HEIGHT = 32;
 const BAR_HEIGHT = 10;
 
 const HINT =
@@ -42,6 +47,76 @@ function barGeometry(start: number, end: number, queryLength: number) {
   return { x, width };
 }
 
+type HitRowProps = {
+  index: number;
+  hit: Hit;
+  name: string;
+  fill: string | undefined;
+  ranges: readonly Range[];
+  queryLength: number;
+  selected: boolean;
+  onSelect: (index: number) => void;
+  onHover: (hit: Hit | null) => void;
+  onFocusChange: (hit: Hit | null) => void;
+};
+
+/** Memoized, so that the status line can follow the pointer without redrawing every hit. */
+const HitRow = memo(function HitRow({
+  index,
+  hit,
+  name,
+  fill,
+  ranges,
+  queryLength,
+  selected,
+  onSelect,
+  onHover,
+  onFocusChange,
+}: HitRowProps) {
+  const y = ROWS_Y + index * ROW_HEIGHT;
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    onSelect(index);
+  };
+
+  return (
+    <g
+      data-hit-index={index}
+      className="blaster-graphic-row"
+      role="button"
+      tabIndex={0}
+      aria-label={name}
+      aria-current={selected ? 'true' : undefined}
+      onClick={() => onSelect(index)}
+      onKeyDown={onKeyDown}
+      onMouseEnter={() => onHover(hit)}
+      onMouseLeave={() => onHover(null)}
+      onFocus={() => onFocusChange(hit)}
+      onBlur={() => onFocusChange(null)}
+    >
+      {/* The whole row is clickable; its outline marks the selection without colour. */}
+      <path
+        className="blaster-graphic-outline"
+        d={`M0 ${y}h${PLOT_WIDTH}v${ROW_HEIGHT - 1}h${-PLOT_WIDTH}z`}
+        fill="transparent"
+        stroke={selected ? 'currentColor' : 'none'}
+        strokeWidth={2}
+        vectorEffect="non-scaling-stroke"
+      />
+      {ranges.map(({ start, end }, rangeIndex) => (
+        <rect
+          key={rangeIndex}
+          {...barGeometry(start, end, queryLength)}
+          y={y + (ROW_HEIGHT - BAR_HEIGHT) / 2}
+          height={BAR_HEIGHT}
+          fill={fill}
+        />
+      ))}
+    </g>
+  );
+});
+
 /**
  * The hits of the selected query drawn along it, coloured by score or E value. Selecting a row
  * selects the hit. Renders nothing until a report is ready.
@@ -54,28 +129,27 @@ export function AlignmentsGraphic({ className }: { className?: string }) {
   // Hits rather than indexes, so that a row of another query is never described.
   const [hovered, setHovered] = useState<Hit | null>(null);
   const [focused, setFocused] = useState<Hit | null>(null);
+  // Summarising hundreds of hits is too much work to repeat whenever the status line changes.
+  const rows = useMemo(
+    () =>
+      (query?.hits ?? []).map((hit) => {
+        const { maxScore, eValue } = summarizeHit(hit, query!.length);
+        const bucket = colorBy === 'score' ? scoreBucket(maxScore) : eValueBucket(eValue);
+        return {
+          hit,
+          name: `${hit.description}. Score ${formatScore(maxScore)}, E value ${formatEValue(eValue)}`,
+          fill: BUCKET_COLORS[palette][bucket - 1],
+          ranges: mergeOverlappingRanges(hit.hsps.map(hspQueryRange)),
+        };
+      }),
+    [query, colorBy, palette],
+  );
   if (!query) return null;
 
   const colors = BUCKET_COLORS[palette];
-  const rows = query.hits.map((hit) => {
-    const { maxScore, eValue } = summarizeHit(hit, query.length);
-    const bucket = colorBy === 'score' ? scoreBucket(maxScore) : eValueBucket(eValue);
-    return {
-      hit,
-      name: `${hit.description}. Score ${formatScore(maxScore)}, E value ${formatEValue(eValue)}`,
-      fill: colors[bucket - 1],
-      ranges: mergeOverlappingRanges(hit.hsps.map(hspQueryRange)),
-    };
-  });
   const described =
     rows.find((row) => row.hit === hovered) ?? rows.find((row) => row.hit === focused);
   const height = ROWS_Y + rows.length * ROW_HEIGHT;
-
-  const onKeyDown = (event: KeyboardEvent, index: number) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    selectHit(index);
-  };
 
   return (
     <div className={['blaster-graphic', className].filter(Boolean).join(' ')}>
@@ -147,46 +221,18 @@ export function AlignmentsGraphic({ className }: { className?: string }) {
                 );
               })}
             </g>
-            {rows.map(({ hit, name, fill, ranges }, index) => {
-              const y = ROWS_Y + index * ROW_HEIGHT;
-              const selected = index === hitIndex;
-              return (
-                <g
-                  key={index}
-                  data-hit-index={index}
-                  className="blaster-graphic-row"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={name}
-                  aria-current={selected ? 'true' : undefined}
-                  onClick={() => selectHit(index)}
-                  onKeyDown={(event) => onKeyDown(event, index)}
-                  onMouseEnter={() => setHovered(hit)}
-                  onMouseLeave={() => setHovered(null)}
-                  onFocus={() => setFocused(hit)}
-                  onBlur={() => setFocused(null)}
-                >
-                  {/* The whole row is clickable; its outline marks the selection without colour. */}
-                  <path
-                    className="blaster-graphic-outline"
-                    d={`M0 ${y + 1}h${PLOT_WIDTH}v${ROW_HEIGHT - 2}h${-PLOT_WIDTH}z`}
-                    fill="transparent"
-                    stroke={selected ? 'currentColor' : 'none'}
-                    strokeWidth={2}
-                    vectorEffect="non-scaling-stroke"
-                  />
-                  {ranges.map(({ start, end }, rangeIndex) => (
-                    <rect
-                      key={rangeIndex}
-                      {...barGeometry(start, end, query.length)}
-                      y={y + (ROW_HEIGHT - BAR_HEIGHT) / 2}
-                      height={BAR_HEIGHT}
-                      fill={fill}
-                    />
-                  ))}
-                </g>
-              );
-            })}
+            {rows.map((row, index) => (
+              <HitRow
+                key={index}
+                {...row}
+                index={index}
+                queryLength={query.length}
+                selected={index === hitIndex}
+                onSelect={selectHit}
+                onHover={setHovered}
+                onFocusChange={setFocused}
+              />
+            ))}
           </svg>
           {rows.length === 0 && <p className="blaster-graphic-empty">No hits found</p>}
         </div>

@@ -43,14 +43,20 @@
   margin: 0;
 }
 
+/* Lets the wrapper scroll, rather than stretch the page, when this is a flex or grid item. */
+.blaster-graphic {
+  min-width: 0;
+}
+
 .blaster-graphic-scroll {
   max-height: var(--blaster-graphic-max-height, 30rem);
   overflow: auto;
 }
 
-/* Keeps the text of the drawing readable; narrower containers scroll instead. */
+/* 0.8 px per unit of the 1020-unit viewBox, the least at which its text stays readable and its rows
+   are large enough to click. Narrower containers scroll sideways instead. */
 .blaster-graphic-content {
-  min-width: var(--blaster-graphic-min-width, 30rem);
+  min-width: 816px;
   color: var(--blaster-text, #1f2933);
 }
 
