@@ -67,12 +67,9 @@
   font-family: var(--blaster-font, var(--_blaster-font));
 }
 
-/* For parts used without the root, which would otherwise ignore the font. */
-.blaster-query-selector,
-.blaster-status,
-.blaster-graphic,
-.blaster-table,
-.blaster-alignment {
+/* For parts used without the root, which would otherwise ignore the font. Without specificity, so
+   that a font set on a part by the page wins. */
+:where(.blaster-query-selector, .blaster-status, .blaster-graphic, .blaster-table, .blaster-alignment) {
   font-family: var(--blaster-font, inherit);
 }
 

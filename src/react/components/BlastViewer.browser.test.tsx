@@ -175,6 +175,23 @@ describe('BlastViewer theming by the consumer', () => {
   });
 });
 
+describe('BlastViewer fonts set by the consumer', () => {
+  it.each(['query-selector', 'graphic', 'table', 'alignment'])(
+    'takes a font set on the %s part by a rule loaded before the stylesheet',
+    async (part) => {
+      const style = document.createElement('style');
+      style.dataset.consumer = '';
+      style.textContent = `.mine { font-family: cursive; }`;
+      document.head.prepend(style);
+
+      await mount();
+      find(`.blaster-${part}`).classList.add('mine');
+
+      expect(getComputedStyle(find(`.blaster-${part}`)).fontFamily).toBe('cursive');
+    },
+  );
+});
+
 describe('BlastViewer selection callback', () => {
   const graphicRow = () => find<SVGGElement>('g[data-hit-index="0"]');
   const tableButton = () => find('.blaster-table tbody button');
