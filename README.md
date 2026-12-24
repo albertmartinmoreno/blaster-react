@@ -61,6 +61,8 @@ export function QuickStart() {
 A new `source` replaces the report. A blank or missing one shows a placeholder, and a report that
 cannot be read shows its error.
 
+The props are exported as the type `BlastViewerProps`.
+
 | Prop          | Type                               | Meaning                                                        |
 | ------------- | ---------------------------------- | -------------------------------------------------------------- |
 | `source`      | `string \| File \| null`           | The report                                                     |
@@ -128,9 +130,9 @@ columns per line (default 60, at least 10).
 
 Two hooks give your components what the parts use:
 
-- `useBlastReport()` returns `status` (`'idle'`, `'loading'`, `'ready'` or `'error'`), `report` and
-  `error`.
-- `useBlastSelection()` returns `query`, `hit` and `hsp` (the selected ones, or `null`), their
+- `useBlastReport()` returns a `BlastReportState`: `status` (`'idle'`, `'loading'`, `'ready'` or
+  `'error'`), `report` and `error`.
+- `useBlastSelection()` returns a `BlastSelection`: `query`, `hit` and `hsp` (the selected ones, or `null`), their
   positions `queryIndex`, `hitIndex` and `hspIndex`, the settings `colorBy` and `palette`, and the
   actions `selectQuery(index)`, `selectHit(index)`, `pageHsp(1 or -1)`, `toggleColorBy()` and
   `togglePalette()`.

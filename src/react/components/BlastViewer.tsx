@@ -6,7 +6,7 @@ import { QuerySelector } from './QuerySelector';
 import { SingleAlignment } from './SingleAlignment';
 import { StatusMessage } from './StatusMessage';
 
-type Props = Omit<BlastProviderProps, 'children'> & {
+export type BlastViewerProps = Omit<BlastProviderProps, 'children'> & {
   className?: string;
   /** Forces the light or the dark colours; left out, they follow the operating system. */
   theme?: 'light' | 'dark';
@@ -35,7 +35,7 @@ function Views() {
 }
 
 /** The whole viewer: a `BlastProvider` with the default layout of its parts. */
-export function BlastViewer({ className, theme, ...providerProps }: Props) {
+export function BlastViewer({ className, theme, ...providerProps }: BlastViewerProps) {
   return (
     <BlastProvider {...providerProps}>
       <div
