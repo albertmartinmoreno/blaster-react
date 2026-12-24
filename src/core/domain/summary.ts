@@ -1,4 +1,5 @@
 import { queryCover } from './coverage';
+import { matchPercent } from './format';
 import type { Hit, Hsp } from './model';
 
 export type HitSummary = {
@@ -23,12 +24,6 @@ export function summarizeHit(hit: Hit, queryLength: number): HitSummary {
     totalScore,
     queryCover: queryCover(hit.hsps, queryLength),
     eValue,
-    identityPercent: best ? percentIdentity(best) : 0,
+    identityPercent: best ? matchPercent(best.identities, best.alignLength) : 0,
   };
-}
-
-/** Rounds as BLAST prints it: 100 only when every residue matches. */
-function percentIdentity({ identities, alignLength }: Hsp): number {
-  const percent = Math.round((100 * identities) / alignLength);
-  return percent === 100 && identities < alignLength ? 99 : percent;
 }

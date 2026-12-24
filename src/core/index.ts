@@ -27,6 +27,8 @@ export { xmlParser } from './parsers/xmlParser';
 /** @internal */
 export { buildTableCsv, exportTableCsv } from './application/exportTableCsv';
 /** @internal */
+export { matchPercent } from './domain/format';
+/** @internal */
 export { exportView } from './application/exportView';
 /** @internal */
 export {

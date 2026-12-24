@@ -209,6 +209,12 @@ describe('SingleAlignment', () => {
     expect(stats()).toContain('Identities 259/260 (99%)');
   });
 
+  it('never shows 100% positives for an alignment with any other column', async () => {
+    const value = alignment('A'.repeat(1000), { positives: 999 });
+    await renderView('first', 60, query('q', 2000, hit('near', value)));
+    expect(stats()).toContain('Positives 999/1000 (99%)');
+  });
+
   it('renders blocks of 60 with labelled, numbered rows', async () => {
     await renderView();
     expect(blocks()).toHaveLength(3);

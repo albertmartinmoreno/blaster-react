@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { formatEValue, formatPercent, formatScore, formatTotalScore } from './format';
+import {
+  formatEValue,
+  formatPercent,
+  formatScore,
+  formatTotalScore,
+  matchPercent,
+} from './format';
 
 describe('formatScore', () => {
   it.each([
@@ -34,6 +40,19 @@ describe('formatEValue', () => {
     [1234, '1230'],
   ])('writes %f as %s', (eValue, text) => {
     expect(formatEValue(eValue)).toBe(text);
+  });
+});
+
+describe('matchPercent', () => {
+  it.each([
+    [2, 3, 67],
+    [999, 1000, 99],
+    [995, 1000, 99],
+    [994, 1000, 99],
+    [1000, 1000, 100],
+    [0, 1000, 0],
+  ])('gives %i of %i as %i percent, keeping 100 for all of them', (count, total, percent) => {
+    expect(matchPercent(count, total)).toBe(percent);
   });
 });
 

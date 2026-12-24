@@ -2,9 +2,9 @@ import { memo, useMemo, useRef } from 'react';
 import {
   formatEValue,
   formatScore,
+  matchPercent,
   residueColor,
   residueTextColor,
-  summarizeHit,
   type Hsp,
 } from '../../core/index';
 import { useBlastSelection } from '../hooks/useBlastSelection';
@@ -157,12 +157,12 @@ export function SingleAlignment({
     .split(/\s+/)[0]!
     .replace(/[^A-Za-z0-9._-]/g, '_')
     .slice(0, MAX_FILE_STEM);
-  const { identityPercent } = summarizeHit({ ...hit, hsps: [hsp] }, query.length);
   // At either end a button is only marked as disabled: the attribute would drop keyboard focus.
   const atFirst = hspIndex === 0;
   const atLast = hspIndex === hit.hsps.length - 1;
-  const share = (count: number, percent = Math.round((100 * count) / hsp.alignLength)) =>
-    `${count}/${hsp.alignLength} (${percent}%)`;
+  const share = (count: number, percent: number) => `${count}/${hsp.alignLength} (${percent}%)`;
+  const matches = (count: number) => share(count, matchPercent(count, hsp.alignLength));
+  const gapPercent = Math.round((100 * hsp.gaps) / hsp.alignLength);
 
   return (
     <section className={classes} aria-label={`Alignment of ${name}`}>
@@ -209,8 +209,8 @@ export function SingleAlignment({
           <h3>{name}</h3>
           <p className="blaster-alignment-stats">
             {`Score ${formatScore(hsp.score)}, E value ${formatEValue(hsp.eValue)}, ` +
-              `Identities ${share(hsp.identities, identityPercent)}, ` +
-              `Positives ${share(hsp.positives)}, Gaps ${share(hsp.gaps)}`}
+              `Identities ${matches(hsp.identities)}, ` +
+              `Positives ${matches(hsp.positives)}, Gaps ${share(hsp.gaps, gapPercent)}`}
           </p>
           <Blocks blocks={blocks} />
         </div>

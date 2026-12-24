@@ -19,6 +19,7 @@ const INTERNAL_NAMES = [
   'exportTableCsv',
   'exportView',
   'initialViewState',
+  'matchPercent',
   'selectHit',
   'selectHsp',
   'selectQuery',
