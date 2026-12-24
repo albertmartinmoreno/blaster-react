@@ -181,6 +181,25 @@ describe('AlignmentsTable', () => {
     expect(descriptions()).toEqual(FILE_ORDER);
   });
 
+  it('marks the description button of the selected row as current', async () => {
+    await renderTable();
+    const current = () => bodyRows().map((row) => row.querySelector('button[aria-current]'));
+    expect(current()).toEqual([null, null, null]);
+    await userEvent.click(button('Alpha'));
+    expect(button('Alpha')).toHaveAttribute('aria-current', 'true');
+    expect(current()).toEqual([null, button('Alpha'), null]);
+    expect(selected()).toEqual([null, 'true', null]);
+  });
+
+  it('sorts descriptions without regard to case', async () => {
+    // Code-unit order would be Bravo, Charlie, alpha.
+    await renderTable(
+      query('q', 100, hit('Bravo', hsp(1, 10)), hit('alpha', hsp(1, 10)), hit('Charlie', hsp(1, 10))),
+    );
+    await sortBy('Description');
+    expect(descriptions()).toEqual(['alpha', 'Bravo', 'Charlie']);
+  });
+
   it('selects a hit by its original index, after sorting', async () => {
     await renderTable();
     expect(selected()).toEqual([null, null, null]);

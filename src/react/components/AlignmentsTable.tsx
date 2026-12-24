@@ -71,7 +71,12 @@ const HitRow = memo(function HitRow({ index, name, summary, selected, onSelect }
   return (
     <tr aria-selected={selected ? 'true' : undefined}>
       <td className="blaster-table-description">
-        <button type="button" title={name} onClick={() => onSelect(index)}>
+        <button
+          type="button"
+          title={name}
+          aria-current={selected ? 'true' : undefined}
+          onClick={() => onSelect(index)}
+        >
           {name}
         </button>
       </td>
