@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { BlastError, BlastReport, Hit, Hsp, Query, ViewState } from '../../core/index';
+import type { BlastError, BlastReport, Hit, Hsp, Query } from '../../core/index';
 import type { BlastServices } from './createBlastServices';
 
 export type BlastReportState = {
@@ -16,12 +16,20 @@ export type BlastSelectionActions = {
   togglePalette(): void;
 };
 
-export type BlastSelection = Omit<ViewState, 'report'> &
-  BlastSelectionActions & {
-    readonly query: Query | null;
-    readonly hit: Hit | null;
-    readonly hsp: Hsp | null;
-  };
+/**
+ * Written out rather than derived from the view state, which is internal to the core and left out of
+ * its published declarations.
+ */
+export type BlastSelection = BlastSelectionActions & {
+  readonly queryIndex: number;
+  readonly hitIndex: number | null;
+  readonly hspIndex: number;
+  readonly colorBy: 'score' | 'evalue';
+  readonly palette: 'color' | 'grayscale';
+  readonly query: Query | null;
+  readonly hit: Hit | null;
+  readonly hsp: Hsp | null;
+};
 
 export type BlastContextValue = {
   readonly load: BlastReportState;
