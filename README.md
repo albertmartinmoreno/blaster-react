@@ -291,8 +291,9 @@ Known limits:
 - No Bootstrap and no html2canvas. Images are made with html-to-image, loaded on demand.
 - It is a component, not a constructor working on element ids, and it has no file input of its own.
 
-Query cover keeps the arithmetic of BlasterJS: each merged range of the query is truncated to a whole
-percentage, and these are added up.
+Query cover keeps most of the arithmetic of BlasterJS: each merged range of the query is truncated to a
+whole percentage, and these are added up. Unlike BlasterJS, ranges that share a residue are merged, so
+none is counted twice, and the sum never exceeds 100%.
 
 ## Development
 
