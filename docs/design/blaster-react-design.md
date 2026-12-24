@@ -1,6 +1,6 @@
 # BlasterJS React rewrite — design
 
-- **Status:** design validated, implementation not started
+- **Status:** implemented on branch `feat/react-hexagonal-rewrite`, not yet published
 - **Date:** 2026-12-24
 - **Upstream reference:** [sing-group/biojs-vis-blasterjs](https://github.com/sing-group/biojs-vis-blasterjs) v1.1.3
 
@@ -59,11 +59,10 @@
 
 ## 3. Open questions
 
-- Package name and npm scope.
-- Source of BLAST fixture files: real samples from the maintainer, or public / generated ones.
+- Package name and npm scope. `blaster-react` is still provisional.
 - Publish target: public npm is assumed; confirm before first release.
 
-None of these block implementation of the core.
+Settled since the first version: the BLAST fixtures are generated from synthetic sequences (§9).
 
 ## 4. Architecture
 
@@ -75,9 +74,11 @@ src/
   core/                      entry "pkg/core" — no React, no DOM
     domain/
       model.ts               BlastReport, Query, Hit, Hsp (readonly types)
+      summary.ts             summarizeHit
       coverage.ts            queryCover, mergeOverlappingRanges
+      format.ts              display formatters, shared by the table view and the CSV
       scoring.ts             scoreBucket, eValueBucket
-      residues.ts            residueColor
+      residues.ts            residueColor, residueTextColor
       errors.ts              BlastError and subclasses
     application/
       ports.ts               BlastParser, ImageExporter, FileSaver
@@ -88,36 +89,52 @@ src/
     parsers/                 outbound adapters, pure string -> domain
       textParser.ts          -outfmt 0
       xmlParser.ts           -outfmt 5
-      detectFormat.ts
-    index.ts
+      normalize.ts           BOM and line ends
+    public.ts                what the package publishes as "pkg/core"
+    index.ts                 public.ts plus what the React layer also needs
   react/                     entry "pkg"
     adapters/
       htmlToImageExporter.ts lazy import of the dependency
       browserFileSaver.ts
+      readSource.ts          File or string -> text
     composition/
       createBlastServices.ts composition root
+      BlastContext.ts        context and the types the hooks return
       BlastProvider.tsx
     components/              BlastViewer, QuerySelector, AlignmentsGraphic,
-                             AlignmentsTable, SingleAlignment, controls
-    hooks/                   useBlastReport, useBlastSelection
+                             AlignmentsTable, SingleAlignment, StatusMessage,
+                             ExportButtons
+    hooks/                   useBlastReport, useBlastSelection, useExport
     styles/blaster.css
     index.ts
 ```
 
+Format detection is each parser's `canParse`; there is no separate detection module.
+
 ### Dependency rules (inward only)
 
-- `domain` imports nothing.
+- `domain` imports only `domain`.
 - `application` imports `domain` only.
 - `parsers` import `domain` and `application/ports`.
+- No layer of the core imports the core entry, which reaches every layer.
+- The core imports no package and no Node built-in, statically or dynamically, and uses no DOM or
+  Node global.
 - `react/*` imports `core` only through `core/index.ts`.
-- `core` never imports `react/`, the `react` package, `window` or `document`.
+- React components and hooks do not import `react/adapters`; they use the composed services.
+
+Test code of the core (tests and their support modules) may use Node and Vitest.
 
 ### Enforcement
 
-- ESLint `no-restricted-imports` zones for the rules above.
-- `core` is compiled with a tsconfig that omits the `DOM` lib, so DOM use in the core is a compile
-  error.
-- A test imports `pkg/core` in a plain Node environment.
+- ESLint `no-restricted-imports` zones for the layer rules, including `^node:` and bare package
+  imports in core sources.
+- In core sources, `no-restricted-syntax` forbids dynamic `import()`, and `no-restricted-globals` and
+  `no-restricted-properties` forbid browser globals, also as `globalThis.*`.
+- Core sources are compiled with `tsconfig.core.json`, which has neither the `DOM` lib nor Node types
+  (`types: []`), so using either is a compile error. Core tests are compiled separately, with Node
+  types (`tsconfig.core-test.json`). `npm run typecheck` runs both.
+- A test imports the core in a plain Node environment, and the package check does the same with the
+  built `pkg/core`, without React installed.
 
 ### Placement notes
 
@@ -146,14 +163,23 @@ type Hsp   = {
 
 The exact `Hsp` field set is pinned against upstream output during characterization testing.
 
+- `score` is the bit score at the precision the report prints it: rounded in text, `Hsp_bit-score` in
+  XML. `eValue` likewise carries each format's precision.
+- Coordinates are canonical as the text report prints them, `start > end` on a negative strand or
+  frame. The XML parser swaps the ones BLAST XML writes ascending to match.
+
 ### Domain functions
 
 Derived values are computed, never stored.
 
 - `summarizeHit(hit, queryLength)` returns max score, total score, query cover %, best e-value and
-  identity %.
+  identity %. Identity is that of the highest-scoring HSP (the first of equals), rounded as BLAST
+  prints it: an imperfect match never shows 100. The single view applies the same rule to positives.
+- `queryCover` truncates each merged range to a whole percentage, as upstream does, and adds them up.
+  Ranges that share a residue are merged, adjacent ones are not, and the result is at most 100.
 - `mergeOverlappingRanges`, `scoreBucket`, `eValueBucket`, `residueColor` (per residue letter,
-  as upstream).
+  as upstream), `residueTextColor`.
+- The display formatters are domain functions, so that the table and the CSV write values alike.
 
 ### Ports
 
@@ -186,19 +212,33 @@ Plain functions; ports are passed as the last argument.
 
 ```ts
 type ViewState = {
+  report: BlastReport | null
   queryIndex: number; hitIndex: number | null; hspIndex: number;
   colorBy: 'score' | 'evalue'; palette: 'color' | 'grayscale'
 }
 ```
 
-Actions: `reportLoaded`, `querySelected`, `hitSelected`, `hspPaged`, `colorByToggled`,
-`paletteToggled`. Reducer invariants: a query change resets hit and HSP; a hit change resets the
-HSP; the HSP index is clamped.
+Actions: `reportLoaded`, `reportCleared`, `querySelected`, `hitSelected`, `hspPaged` (with a delta of
+1 or -1), `colorByToggled`, `paletteToggled`. Reducer invariants: a new or cleared report resets the
+selection and keeps `colorBy` and `palette`; a query change resets hit and HSP; a hit change resets
+the HSP. A selection that does not exist in the report, including paging past either end, is ignored:
+it is not clamped, and the state is returned unchanged.
 
 ### Public `pkg/core` API
 
-Types, domain functions, `loadReport`, both parsers and the error classes. The reducer and export
-use cases stay internal until there is a concrete need.
+Exactly what `src/core/public.ts` exports; the package check asserts the runtime list.
+
+- Parsing: `loadReport`, `textParser`, `xmlParser`.
+- Domain functions: `summarizeHit`, `queryCover`, `hspQueryRange`, `mergeOverlappingRanges`,
+  `scoreBucket`, `eValueBucket`, `residueColor`, `residueTextColor`, `formatScore`,
+  `formatTotalScore`, `formatEValue`, `formatPercent`.
+- Constants: `BUCKET_LABELS`, `BUCKET_COLORS`.
+- Errors: `BlastError`, `UnsupportedFormatError`, `BlastParseError`, `BlastLoadError`, `ExportError`.
+- Types: `BlastReport`, `Query`, `Hit`, `Hsp`, `HitSummary`, `Range`, `Bucket`, `BlastParser`,
+  `ImageExporter`, `FileSaver`.
+
+The reducer, the selectors, the export use cases, the percentage rule and text normalization are
+internal: the React layer reaches them through `src/core/index.ts`.
 
 ## 6. React layer
 
@@ -206,7 +246,7 @@ use cases stay internal until there is a concrete need.
 
 ```ts
 createBlastServices(overrides?: Partial<{
-  parsers: BlastParser[]
+  parsers: readonly BlastParser[]
   imageExporter: ImageExporter<HTMLElement>
   fileSaver: FileSaver
 }>): BlastServices
@@ -219,25 +259,31 @@ adapters. This is the only place concrete adapters are bound.
 ### Public components
 
 ```tsx
-<BlastViewer source={string | File} onHitSelect? onError? services? />
+<BlastViewer source? onHitSelect? onError? services? className? theme? />
 
-<BlastProvider source services? onHitSelect? onError?>
-  <QuerySelector />
-  <AlignmentsGraphic />
-  <AlignmentsTable />
-  <SingleAlignment />
+<BlastProvider source? services? onHitSelect? onError?>
+  <QuerySelector className? />
+  <AlignmentsGraphic className? />
+  <AlignmentsTable className? />
+  <SingleAlignment className? lineLength? />
 </BlastProvider>
 ```
 
-- `<BlastViewer>` is the provider plus a default layout of the parts.
+- `source` is `string | File | null`, and optional; blank or missing shows a placeholder.
+- `<BlastViewer>` is the provider plus a default layout of the parts. `theme` (`'light' | 'dark'`)
+  forces a theme.
+- `lineLength` is the number of alignment columns per line: an integer of at least 10, 60 otherwise.
 - The library owns no file input. The consumer passes a `File` or a string; this replaces the
   upstream "input element id" option.
 - `onHitSelect(hit, query)` replaces the upstream `callback` option.
+- The types `BlastViewerProps`, `BlastProviderProps`, `BlastServices`, `BlastServiceOverrides`,
+  `BlastReportState` and `BlastSelection` are exported, as is all of the public core API.
 
 ### Public hooks
 
 - `useBlastReport()` returns `{ status: 'idle' | 'loading' | 'ready' | 'error', report, error }`.
-- `useBlastSelection()` returns the view state and action dispatchers.
+- `useBlastSelection()` returns the view state without the report, the selected `query`, `hit` and
+  `hsp` (or `null`), and action dispatchers.
 
 ### Data flow
 
@@ -246,25 +292,51 @@ adapters. This is the only place concrete adapters are bound.
 2. The result is dispatched as `reportLoaded`; reducer state is held in context.
 3. Views read context and derive display data with domain functions inside `useMemo`.
 4. User actions dispatch to the reducer and re-render. Flow is one-way.
-5. Export buttons call `services.exportView(ref.current, ...)`, which goes through the ports to the
-   adapters.
+5. Export buttons call the internal `useExport` hook, which hands an inner element of the view that
+   does not scroll (scrolling is left to a wrapper around it) to `services.exportView`, and so
+   through the ports to the adapters.
 
 A stale-load guard ignores the result of a previous `source` that finishes after a newer one.
 
 ### Views
 
 - **AlignmentsGraphic:** SVG with color legend, query bar, scale ticks, one row per hit and HSP
-  segments. Hover shows description, score and e-value; click selects the hit. Toggles for
-  color-by and palette. PNG / JPEG export.
-- **AlignmentsTable:** semantic `<table>` with sortable columns; row click selects the hit.
+  segments. Hover or focus shows description, score and e-value in a status line under the drawing;
+  click or Enter / Space selects the hit. Toggles for color-by and palette. PNG / JPEG export.
+- **AlignmentsTable:** semantic `<table>` with sortable columns; the description of a row is a
+  button that selects the hit.
   CSV / PNG / JPEG export.
 - **SingleAlignment:** the selected hit's HSP with residues colored per letter, wrapped in
-  fixed-width lines, previous / next HSP. PNG / JPEG export.
+  fixed-width lines, previous / next HSP. The paging buttons are marked with `aria-disabled` at
+  either end, so that they keep keyboard focus. Residue text is black or white, whichever contrasts
+  more with its background, which meets WCAG AA. PNG / JPEG export.
 
 ### Styling
 
-One stylesheet, `blaster.css`, with `blaster-` prefixed classes and `--blaster-*` variables for
-theming. Consumers import `pkg/styles.css` once.
+One stylesheet, `blaster.css`, with `blaster-` prefixed classes. Consumers import `pkg/styles.css`
+once.
+
+The public `--blaster-*` variables are inputs of the consumer: the library never declares them, so a
+value set on the viewer, a part or any ancestor applies in light and dark alike. The defaults of the
+two themes are private `--_blaster-*` variables declared on `:where(.blaster-root)`, with no
+specificity. The theme follows the operating system; `data-theme="light"` / `"dark"` on the root,
+which the `theme` prop sets, forces one.
+
+| Variable | What it sets |
+|---|---|
+| `--blaster-font` | font of the viewer |
+| `--blaster-mono-font` | font of the alignment |
+| `--blaster-fg` | text |
+| `--blaster-bg` | background, also of exported images |
+| `--blaster-muted` | secondary text |
+| `--blaster-border` | borders |
+| `--blaster-accent` | focus outlines |
+| `--blaster-error` | error messages |
+| `--blaster-row-hover` | hovered hit |
+| `--blaster-radius` | corner radius |
+| `--blaster-gap` | space between controls |
+
+Two more size the graphic: `--blaster-graphic-max-height` and `--blaster-graphic-font-size`.
 
 ## 7. Error handling
 
@@ -276,10 +348,18 @@ theming. Consumers import `pkg/styles.css` once.
 | Image library fails or fails to load | `ExportError` (from the adapter) | inline message at the export button; view stays usable |
 
 - All errors extend one `BlastError` base class.
-- Every error is also passed to `onError`. The library never throws during render, so consumers do
-  not need an error boundary.
+- Every error is also passed to `onError`. Neither bad data nor a throwing consumer callback makes
+  the library throw during render or reject, so consumers do not need an error boundary. A throw from
+  `onError` or `onHitSelect` is caught, reported with `console.error`, and leaves the state intact.
+- Misuse does throw: a hook or a part outside `<BlastProvider>` is a programming error.
 - Adapters catch third-party errors and rethrow them as `BlastError`; no `html-to-image` error type
   leaks out.
+- The image exporter passes `skipFonts`, so that exporting makes no network request; web fonts are
+  not embedded. A JPEG takes the background of the exported element, which comes from the theme, and
+  white if it has none. A consumer's own `url()` images or `<img>` inside an exported element are
+  fetched by `html-to-image`.
+- The browser file saver releases the object URL a few seconds after the click, not at once, so that
+  no browser loses the download.
 
 ## 8. Edge cases
 
@@ -293,35 +373,43 @@ theming. Consumers import `pkg/styles.css` once.
 | Reverse-strand HSP (start > end) | ranges normalized for drawing and cover; original coordinates shown in the single view |
 | E-values such as `0.0`, `1e-180`, `e-100` | parsed to a number; `0` buckets as best |
 | Query length 0 or missing | `BlastParseError` (prevents divide-by-zero in cover and scale) |
-| Very long description | CSS ellipsis; full text in `title` and in CSV |
+| Very long description | wraps in the table, so an exported image holds all of it; also in `title` and in CSV |
 | CSV fields with comma, quote or newline | RFC 4180 quoting |
 | `source` changes during a load | stale result dropped |
 | Hit selected, then query changes | selection reset by the reducer |
 | Windows line endings, BOM | normalized before parsing |
-| Text file with several concatenated reports | all queries collected |
+| Several concatenated reports, text or XML | all queries collected |
+| XML `<Iteration>` without `<Iteration_hits>` (optional in the DTD) | a query with zero hits |
+| BLAST XML2 (`<BlastOutput2>`) | `UnsupportedFormatError` |
+| Negative or non-finite score or e-value; identities, positives or gaps negative, fractional or above the alignment length; XML counts or coordinates that are not plain integers | `BlastParseError` |
+| Text `Positives` / `Gaps` field | absent: falls back (identities / 0); present but malformed: `BlastParseError` |
 
 ### Security
 
 - All BLAST strings are rendered as React text. `dangerouslySetInnerHTML` is not used.
-- CSV cells starting with `=`, `+`, `-` or `@` are prefixed with `'` to block spreadsheet formula
-  injection.
+- CSV cells starting with `=`, `+`, `-`, `@`, tab, CR or LF are prefixed with `'` to block
+  spreadsheet formula injection.
 
 ## 9. Testing strategy
 
 | Layer | Kind | What |
 |---|---|---|
 | Domain | pure unit, no mocks | cover %, range merge, buckets, residue class, `summarizeHit` |
-| Parsers | characterization | real fixtures (text and XML; blastn, blastp, blastx; several BLAST+ versions) snapshotted as `BlastReport`. Text and XML of the same run must agree on shared fields |
+| Parsers | characterization | BLAST+ 2.17.0 reports over synthetic sequences (text and XML; blastn, blastp, blastx) snapshotted as `BlastReport`. Text and XML of the same run must agree on shared fields: scores within 1, e-values equal once the XML one is rounded as BLAST rounds it for text |
 | Parser contract | shared suite | run against every `BlastParser`: `canParse` exclusivity, empty input, zero hits, error types |
 | Use cases | unit with in-memory fakes | parser selection and errors; CSV content and quoting; `exportView` calls exporter then saver |
 | Reducer | pure unit | every action and invariant |
 | React | Testing Library with fake services | load, render, select hit, page HSP, toggles; error and empty states; callbacks |
 | Browser adapters | Vitest browser mode | `html-to-image` yields non-empty PNG / JPEG; download triggered |
-| Accessibility | axe in component tests | no violations on the three views |
+| Accessibility | axe in jsdom and in the browser | no violations on the three views. jsdom runs with the colour-contrast rule off; a real-browser test checks contrast in both themes |
+| Layout and theming | Vitest browser mode | what jsdom cannot show: sizes, scrolling, themes, exported images |
 
 **Parity check:** upstream `lib/index.js` is run once in jsdom against the same fixtures and its
 table values (scores, cover, e-value, identity) captured as golden JSON. The new core must match.
 Every intended deviation is recorded in this document.
+
+The planned manual visual check was replaced by browser tests and screenshots. A visual check by a
+person is still owed before the first release.
 
 ## 10. Build and packaging
 
@@ -330,16 +418,18 @@ Every intended deviation is recorded in this document.
 - `peerDependencies`: `react` and `react-dom` >=18. `dependencies`: `html-to-image` only.
 - `sideEffects: ["*.css"]` so tree-shaking works.
 - Demo page under `demo/`, not published.
-- License: GPL-3.0, with attribution to the SING group and the citation
+- License: `GPL-3.0-only`, with attribution to the SING group and the citation
   Blanco-Míguez A, Fdez-Riverola F, Sánchez B, Lourenço A (2018), PLoS ONE 13(10): e0205286.
-- CI: typecheck, lint (including import zones), unit and component tests, browser tests, build,
-  `publint` and `attw` on the package output.
+- CI on Node 22 and 24: typecheck, lint (including import zones), unit and component tests, browser
+  tests, build, and the package check (the packed tarball used from scratch projects, `publint`, and
+  `attw` with the `esm-only` profile, excluding `styles.css`). One more leg runs typecheck and tests
+  on React 18.
 
 ## 11. Risks
 
 1. **Parser fragility across BLAST+ versions.** The upstream text parser relies on string
-   splitting. Mitigation: fixtures from several versions and programs; failures surface as
-   `BlastParseError`, never as silently wrong data.
+   splitting. Mitigation: fixtures from several programs, though of one version (2.17.0); failures
+   surface as `BlastParseError`, never as silently wrong data.
 2. **`html-to-image` fidelity on SVG and web fonts.** Mitigation: browser tests; the port allows
    the exporter to be swapped.
 3. **Upstream quirks baked into golden values.** Some may be upstream bugs. Mitigation: each
@@ -367,6 +457,13 @@ Every intended deviation is recorded in this document.
 | 16 | Boundary enforced by ESLint zones and a DOM-less tsconfig | convention only | machine-checked architecture |
 | 17 | Characterization and golden-value parity tests before porting | port first, test after | preserves behavior; exposes upstream quirks deliberately |
 | 18 | Selection by `hitIndex`, not hit id | select by id (upstream uses first word of description) | the same subject id can occur twice in one query |
-| 19 | Per-letter residue colors copied from upstream | coloring by residue class | parity with upstream |
+| 19 | Per-letter residue colors copied from upstream, with black or white text chosen per background | coloring by residue class; one text colour | parity with upstream, at AA contrast |
 | 20 | CSV uses the table's six columns, comma-separated, RFC 4180 | upstream CSV (`; `-separated, first-HSP columns, unquoted) | CSV matches what the table shows and opens correctly; intended deviation |
-| 21 | Max score / e-value taken over all HSPs; query cover keeps upstream arithmetic | read first HSP only; recompute cover exactly | robust to HSP order while keeping table parity |
+| 21 | Max score / e-value over all HSPs, identity from the highest-scoring one and never 100 unless perfect; query cover keeps upstream's per-range truncation but merges ranges sharing a residue and caps at 100 | read first HSP only; recompute cover exactly; upstream's strict overlap (can exceed 100) | robust to HSP order while keeping table parity |
+| 22 | Scores and e-values keep each format's printed precision | round XML to the text's precision; use the raw XML score | each parser is faithful to its report, as upstream's table is |
+| 23 | Canonical coordinates are the text report's; XML swapped to match | XML's own order; always ascending | one meaning of `start > end` for both formats |
+| 24 | Image export without network access (`skipFonts`) | embed web fonts by fetching them | the library makes no requests; a custom `ImageExporter` can |
+| 25 | Long descriptions wrap | CSS ellipsis | an exported image holds the whole text |
+| 26 | Theming through `--blaster-*` variables the library only reads | declare the public variables with defaults | a consumer's value applies from any ancestor, in both themes |
+| 27 | Display formatters and the percentage rule live in the domain | format in each view and in the CSV | screen and CSV cannot drift apart |
+| 28 | Concatenated reports, text or XML, are read as one | reject; read the first only | multi-run files are common and nothing is dropped silently |
