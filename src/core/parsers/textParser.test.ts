@@ -96,6 +96,41 @@ describe('textParser.parse', () => {
     expect(textParser.parse(text).queries[0]?.hits[0]?.hsps[0]?.eValue).toBe(3e-7);
   });
 
+  /** Replaces the first occurrence, failing the test if the fixture no longer has it. */
+  const damaged = (from: string, to: string) => {
+    const report = basic.replace(from, to);
+    expect(report).not.toBe(basic);
+    return report;
+  };
+
+  it.each([
+    ['a negative e-value', 'Expect = 0.0,', 'Expect = -1,'],
+    ['an infinite e-value', 'Expect = 0.0,', 'Expect = 1e999,'],
+    ['a negative score', 'Score = 499 bits', 'Score = -499 bits'],
+    ['an infinite score', 'Score = 499 bits', 'Score = 1e999 bits'],
+    ['more identities than columns', 'Identities = 246/280', 'Identities = 281/280'],
+    ['negative identities', 'Identities = 246/280', 'Identities = -1/280'],
+    ['fractional identities', 'Identities = 246/280', 'Identities = 24.6/280'],
+    ['more positives than columns', 'Positives = 250/280', 'Positives = 281/280'],
+    ['negative positives', 'Positives = 250/280', 'Positives = -1/280'],
+    ['fractional positives', 'Positives = 250/280', 'Positives = 2.5/280'],
+    ['positives without a total', 'Positives = 250/280', 'Positives = 250'],
+    ['more gaps than columns', 'Gaps = 0/280', 'Gaps = 281/280'],
+    ['negative gaps', 'Gaps = 0/280', 'Gaps = -1/280'],
+    ['unreadable gaps', 'Gaps = 0/280', 'Gaps = ?/280'],
+  ])('rejects %s', (_name, from, to) => {
+    expect(failure(damaged(from, to)).line).toBeGreaterThan(1);
+  });
+
+  it('falls back only for Positives and Gaps fields that are absent', () => {
+    const report = damaged(', Positives = 250/280 (89%), Gaps = 0/280 (0%)', '');
+    expect(textParser.parse(report).queries[0]?.hits[0]?.hsps[0]).toMatchObject({
+      identities: 246,
+      positives: 246,
+      gaps: 0,
+    });
+  });
+
   it('accepts "Length = N"', () => {
     const spaced = basic.replaceAll('Length=', 'Length = ');
     expect(spaced).not.toBe(basic);

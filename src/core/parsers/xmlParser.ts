@@ -11,6 +11,9 @@ const SUBJECT_ACCESSION = /^Subject_\d+$/;
 const NO_DEFINITION = 'No definition line';
 /** The start of a further definition, when identical sequences are merged into one hit. */
 const MERGED_ID = / >([a-z]{2,3}\|\S+)/g;
+/** How BLAST writes a count or a coordinate, and a score or an e-value: none is ever negative. */
+const INTEGER = /^\d+$/;
+const DECIMAL = /^(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
 const ENTITY = /&(amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);/g;
 const NAMED_ENTITIES: Readonly<Record<string, string>> = {
   amp: '&',
@@ -62,16 +65,18 @@ function required(xml: string, tag: string): string {
   return text(xml, tag) ?? fail(`Missing <${tag}>`);
 }
 
-function number(xml: string, tag: string): number {
+function number(xml: string, tag: string, syntax: RegExp): number {
   const written = required(xml, tag).trim();
   const value = Number(written);
-  if (written === '' || !Number.isFinite(value)) fail(`<${tag}> is not a number`);
+  if (!syntax.test(written) || !Number.isFinite(value)) {
+    fail(`<${tag}> is not a non-negative ${syntax === INTEGER ? 'integer' : 'number'}`);
+  }
   return value;
 }
 
 function positive(xml: string, tag: string): number {
-  const value = number(xml, tag);
-  if (!(value > 0)) fail(`<${tag}> must be positive`);
+  const value = number(xml, tag, INTEGER);
+  if (value === 0) fail(`<${tag}> must be positive`);
   return value;
 }
 
@@ -94,16 +99,22 @@ function parseHsp(hsp: string): Hsp {
     if (sequence.length !== alignLength) fail(`<${tag}> does not match <Hsp_align-len>`);
     return sequence;
   };
-  const identities = number(hsp, 'Hsp_identity');
+  /** A number of alignment columns. */
+  const count = (tag: string) => {
+    const value = number(hsp, tag, INTEGER);
+    if (value > alignLength) fail(`<${tag}> exceeds <Hsp_align-len>`);
+    return value;
+  };
+  const identities = count('Hsp_identity');
   const [queryStart, queryEnd] = coordinates(hsp, 'query');
   const [subjectStart, subjectEnd] = coordinates(hsp, 'hit');
   return {
-    score: number(hsp, 'Hsp_bit-score'),
-    eValue: number(hsp, 'Hsp_evalue'),
+    score: number(hsp, 'Hsp_bit-score', DECIMAL),
+    eValue: number(hsp, 'Hsp_evalue', DECIMAL),
     identities,
     // Both are optional in the DTD.
-    positives: text(hsp, 'Hsp_positive') === undefined ? identities : number(hsp, 'Hsp_positive'),
-    gaps: text(hsp, 'Hsp_gaps') === undefined ? 0 : number(hsp, 'Hsp_gaps'),
+    positives: text(hsp, 'Hsp_positive') === undefined ? identities : count('Hsp_positive'),
+    gaps: text(hsp, 'Hsp_gaps') === undefined ? 0 : count('Hsp_gaps'),
     alignLength,
     queryStart,
     queryEnd,

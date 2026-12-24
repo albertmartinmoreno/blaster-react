@@ -196,6 +196,43 @@ describe('xmlParser.parse', () => {
     failure(report);
   });
 
+  /** Replaces the content of the first `<tag>` element. */
+  const holding = (tag: string, value: string) =>
+    damaged(new RegExp(`<${tag}>[^<]*<`), `<${tag}>${value}<`);
+
+  it.each([
+    ['Hsp_evalue', '-1'],
+    ['Hsp_evalue', '1e999'],
+    ['Hsp_evalue', 'Infinity'],
+    ['Hsp_bit-score', '-5'],
+    ['Hsp_bit-score', '0x10'],
+    ['Hsp_identity', '-5'],
+    ['Hsp_identity', '1.5'],
+    ['Hsp_identity', '281'],
+    ['Hsp_positive', '-1'],
+    ['Hsp_positive', '281'],
+    ['Hsp_gaps', '-1'],
+    ['Hsp_gaps', '0.5'],
+    ['Hsp_gaps', '281'],
+    ['Hsp_align-len', '0x118'],
+    ['Hsp_query-from', '0x1'],
+    ['Hsp_query-to', '280.5'],
+    ['Hsp_hit-from', '-5'],
+    ['Hsp_hit-to', '2e2'],
+    ['Hit_len', '0x10'],
+    ['Iteration_query-len', '280.0'],
+  ])('rejects <%s> holding %s', (tag, value) => {
+    expect(failure(holding(tag, value)).message).toContain(tag);
+  });
+
+  it('accepts counts equal to the alignment length', () => {
+    const report = ['Hsp_identity', 'Hsp_positive', 'Hsp_gaps'].reduce(
+      (xml, tag) => damaged(new RegExp(`<${tag}>[^<]*<`), `<${tag}>280<`, xml),
+      basic,
+    );
+    expect(firstHit(report)?.hsps[0]).toMatchObject({ identities: 280, positives: 280, gaps: 280 });
+  });
+
   it.each([
     ['of "<"', '<'.repeat(2 * 1024 * 1024)],
     ['of "<Hit>"', '<Hit>'.repeat((2 * 1024 * 1024) / 5)],

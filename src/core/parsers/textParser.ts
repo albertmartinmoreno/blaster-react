@@ -62,22 +62,34 @@ function parseEValue(text: string): number {
 }
 
 function parseStatistics({ lines, firstLine }: Section) {
-  const text = lines.join('\n');
+  // The statistics come before the alignment; what follows it may hold free text.
+  const alignment = lines.findIndex((line) => ALIGNMENT_ROW.test(line));
+  const text = lines.slice(0, alignment < 0 ? undefined : alignment).join('\n');
   const score = Number(/Score\s*=\s*([\d.e+-]+)\s+bits/.exec(text)?.[1]);
   const eValue = parseEValue(/Expect(?:\(\d+\))?\s*=\s*([\d.e+-]+)/.exec(text)?.[1] ?? '?');
   const identities = /Identities\s*=\s*(\d+)\/(\d+)/.exec(text);
-  if (Number.isNaN(score) || Number.isNaN(eValue) || !identities) {
+  const isMeasure = (value: number) => Number.isFinite(value) && value >= 0;
+  if (!isMeasure(score) || !isMeasure(eValue) || !identities) {
     fail('Incomplete HSP statistics', firstLine);
   }
-  const count = (name: string) => new RegExp(`${name}\\s*=\\s*(\\d+)/`).exec(text)?.[1];
+  const alignLength = Number(identities[2]);
+  const bounded = (name: string, written: number) =>
+    written <= alignLength ? written : fail(`${name} exceed the alignment length`, firstLine);
+  /** An optional `name = count/length` field; a field that is there must be readable. */
+  const optional = (name: string) => {
+    if (!new RegExp(`${name}\\s*=`).test(text)) return undefined;
+    const match = new RegExp(`${name}\\s*=\\s*(\\d+)/\\d+`).exec(text);
+    return match ? bounded(name, Number(match[1])) : fail(`Malformed ${name}`, firstLine);
+  };
+  const identical = bounded('Identities', Number(identities[1]));
   return {
     score,
     eValue,
-    identities: Number(identities[1]),
+    identities: identical,
     // Nucleotide reports omit positives: only identical bases count, as in the XML output.
-    positives: Number(count('Positives') ?? identities[1]),
-    gaps: Number(count('Gaps') ?? 0),
-    alignLength: Number(identities[2]),
+    positives: optional('Positives') ?? identical,
+    gaps: optional('Gaps') ?? 0,
+    alignLength,
   };
 }
 
