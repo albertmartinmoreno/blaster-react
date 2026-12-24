@@ -1,0 +1,223 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { BlastParseError } from '../domain/errors';
+import type { Query } from '../domain/model';
+import { summarizeHit } from '../domain/summary';
+import { textParser } from './textParser';
+
+const fixtures = new URL('../../../fixtures/', import.meta.url);
+const read = (path: string) => readFileSync(new URL(path, fixtures), 'utf8');
+const generated = readdirSync(new URL('generated/', fixtures));
+const textRuns = generated.filter((f) => f.endsWith('.txt')).map((f) => f.slice(0, -4));
+const basic = read('generated/blastp-basic.txt');
+const parseRun = (run: string) => textParser.parse(read(`generated/${run}.txt`));
+
+type GoldenRow = {
+  description: string;
+  maxScore: string;
+  totalScore: string;
+  queryCover: string;
+  eValue: string;
+  identities: string;
+};
+type Golden = { queries: { length: number; rows: GoldenRow[] }[] };
+
+const golden = (run: string): Golden =>
+  JSON.parse(read(`golden/${run === 'blastp-no-hits' ? run : `${run}.text`}.json`));
+
+const rows = (query: Query) =>
+  query.hits.map((hit) => {
+    const summary = summarizeHit(hit, query.length);
+    return {
+      description: hit.description,
+      maxScore: summary.maxScore,
+      totalScore: Number(summary.totalScore.toFixed(1)),
+      queryCover: summary.queryCover,
+      eValue: summary.eValue,
+      identities: summary.identityPercent,
+    };
+  });
+
+const numeric = (row: GoldenRow) => ({
+  description: row.description,
+  maxScore: Number(row.maxScore),
+  totalScore: Number(row.totalScore),
+  queryCover: Number(row.queryCover.replace('%', '')),
+  eValue: Number(row.eValue),
+  identities: Number(row.identities.replace('%', '')),
+});
+
+const withExpect = (value: string) =>
+  textParser.parse(basic.replace('Expect = 0.0,', `Expect = ${value},`)).queries[0]?.hits[0]
+    ?.hsps[0]?.eValue;
+
+const failure = (text: string): BlastParseError => {
+  try {
+    textParser.parse(text);
+  } catch (error) {
+    expect(error).toBeInstanceOf(BlastParseError);
+    return error as BlastParseError;
+  }
+  throw new Error('expected a BlastParseError');
+};
+
+describe('textParser.canParse', () => {
+  it.each(generated.filter((f) => f.endsWith('.txt')))('accepts %s', (file) => {
+    expect(textParser.canParse(read(`generated/${file}`))).toBe(true);
+  });
+
+  it.each(generated.filter((f) => f.endsWith('.xml')))('rejects %s', (file) => {
+    expect(textParser.canParse(read(`generated/${file}`))).toBe(false);
+  });
+
+  it('rejects empty input and FASTA', () => {
+    expect(textParser.canParse('')).toBe(false);
+    expect(textParser.canParse('>seq1 a protein\nMKVLAT\n')).toBe(false);
+  });
+});
+
+describe('textParser.parse', () => {
+  it.each(textRuns)('characterizes %s', async (run) => {
+    await expect(`${JSON.stringify(parseRun(run), null, 2)}\n`).toMatchFileSnapshot(
+      `__snapshots__/${run}.text.json`,
+    );
+  });
+
+  it.each(textRuns)('gives the upstream table rows for %s', (run) => {
+    const { queries } = parseRun(run);
+    expect(queries.map((q) => ({ length: q.length, rows: rows(q) }))).toEqual(
+      golden(run).queries.map((q) => ({ length: q.length, rows: q.rows.map(numeric) })),
+    );
+  });
+
+  it.each(textRuns)('gives equal-length alignment strings for %s', (run) => {
+    for (const query of parseRun(run).queries) {
+      for (const hsp of query.hits.flatMap((hit) => hit.hsps)) {
+        expect(hsp.querySeq).toHaveLength(hsp.alignLength);
+        expect(hsp.midline).toHaveLength(hsp.alignLength);
+        expect(hsp.subjectSeq).toHaveLength(hsp.alignLength);
+      }
+    }
+  });
+
+  it('reads every query of a report', () => {
+    expect(parseRun('blastp-two-queries').queries.map((q) => q.id)).toEqual([
+      'pq_first',
+      'pq_second',
+    ]);
+  });
+
+  it('keeps a query without hits', () => {
+    const { queries } = parseRun('blastp-no-hits');
+    expect(queries).toHaveLength(1);
+    expect(queries[0]?.hits).toEqual([]);
+  });
+
+  it('keeps reverse strand coordinates', () => {
+    const hsps = parseRun('blastn-reverse-strand').queries[0]?.hits.flatMap((hit) => hit.hsps);
+    expect(hsps?.some((hsp) => hsp.subjectStart > hsp.subjectEnd)).toBe(true);
+  });
+
+  it.each([
+    ['0.0', 0],
+    ['1e-180', 1e-180],
+    ['e-100', 1e-100],
+  ])('reads the e-value %s', (text, value) => {
+    expect(withExpect(text)).toBe(value);
+  });
+
+  it('reads sum-statistics e-values', () => {
+    const text = basic.replace('Expect = 0.0,', 'Expect(2) = 3e-7,');
+    expect(textParser.parse(text).queries[0]?.hits[0]?.hsps[0]?.eValue).toBe(3e-7);
+  });
+
+  it('accepts "Length = N"', () => {
+    const spaced = basic.replaceAll('Length=', 'Length = ');
+    expect(spaced).not.toBe(basic);
+    expect(textParser.parse(spaced)).toEqual(textParser.parse(basic));
+  });
+
+  it.each([
+    ['CRLF', basic.replaceAll('\n', '\r\n')],
+    ['CR', basic.replaceAll('\n', '\r')],
+    ['BOM', `\uFEFF${basic}`],
+    ['BOM and CRLF', `\uFEFF${basic.replaceAll('\n', '\r\n')}`],
+  ])('ignores %s differences', (_name, variant) => {
+    expect(textParser.canParse(variant)).toBe(true);
+    expect(textParser.parse(variant)).toEqual(textParser.parse(basic));
+  });
+
+  it('skips subject feature notes before and between HSPs', () => {
+    const text = read('generated/blastx-basic.txt');
+    const noted = text.replace(
+      /^ Score =/gm,
+      ' Features in this part of subject sequence:\n   some protein\n\n Score =',
+    );
+    expect(textParser.parse(noted)).toEqual(textParser.parse(text));
+  });
+
+  it('reads alignment rows that are entirely gaps', () => {
+    const text = [
+      'Query= q',
+      '',
+      'Length=8',
+      '',
+      '>s subject',
+      'Length=4',
+      '',
+      ' Score = 10.0 bits (20),  Expect = 1.0',
+      ' Identities = 4/8 (50%), Positives = 4/8 (50%), Gaps = 4/8 (50%)',
+      '',
+      'Query  1  ACDE  4',
+      '          ACDE',
+      'Sbjct  1  ACDE  4',
+      '',
+      'Query  5  FGHI  8',
+      '',
+      'Sbjct     ----',
+      '',
+    ].join('\n');
+    expect(textParser.parse(text).queries[0]?.hits[0]?.hsps[0]).toMatchObject({
+      querySeq: 'ACDEFGHI',
+      midline: 'ACDE    ',
+      subjectSeq: 'ACDE----',
+      subjectStart: 1,
+      subjectEnd: 4,
+    });
+  });
+
+  it.each([
+    ['after a query line', /^Query {2}61 .*\n/m],
+    ['after a midline', /^Query {2}61 .*\n.*\n/m],
+    ['after a whole block', /^Query {2}61 .*\n.*\nSbjct.*\n/m],
+    ['inside a query line', /^Query {2}61 {3}.{10}/m],
+  ])('rejects a report truncated %s', (_name, lastKept) => {
+    const match = lastKept.exec(basic);
+    const truncated = basic.slice(0, (match?.index ?? 0) + (match?.[0].length ?? 0));
+    expect(match).not.toBeNull();
+    expect(failure(truncated).format).toBe('text');
+  });
+
+  it.each([
+    ['before the first hit', /^>ps_close/m],
+    ['after a hit header', /^ Score =/m],
+  ])('rejects a report truncated %s', (_name, firstDropped) => {
+    expect(failure(basic.slice(0, basic.search(firstDropped))).format).toBe('text');
+  });
+
+  it.each([
+    ['missing', basic.replace('Length=280\n', '')],
+    ['zero', basic.replace('Length=280', 'Length=0')],
+  ])('rejects a %s query length', (_name, text) => {
+    expect(failure(text).message).toMatch(/length/i);
+  });
+
+  it('rejects text without a query', () => {
+    expect(failure('nothing to see').format).toBe('text');
+  });
+
+  it('reports the line of a broken statistic', () => {
+    const error = failure(basic.replace('Identities = 246/280', 'Identities = ?'));
+    expect(error.line).toBeGreaterThan(1);
+  });
+});

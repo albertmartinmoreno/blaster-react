@@ -1,0 +1,224 @@
+{
+  "queries": [
+    {
+      "id": "pq_first",
+      "description": "pq_first synthetic 180 aa query",
+      "length": 180,
+      "hits": [
+        {
+          "id": "tq_a",
+          "description": "tq_a homolog of the first query",
+          "length": 180,
+          "hsps": [
+            {
+              "score": 345,
+              "eValue": 9e-128,
+              "identities": 166,
+              "positives": 168,
+              "gaps": 0,
+              "alignLength": 180,
+              "queryStart": 1,
+              "queryEnd": 180,
+              "subjectStart": 1,
+              "subjectEnd": 180,
+              "querySeq": "ECFYFCYHKCGGEVGDASADLGANQLDDDHRDWNVYEPQDFNTHHWVGGGCYTFHGSSNIPCCYPPNMRSDQTVRTTDYFVNYVGAQNTSQLGGAIWQNMDEYMLATQIPEHIKTWQKWAVQPHKTQVMTNKTNVWLGEESHMHFASKRGNVEEVWVHVGRAFLCLGECRVFKNFNHMSM",
+              "midline": "E FYFCYHKCGGEVGDASADLGANQLDDD RDWNVYEPQDFNTHHWVGGGCYTF GSSNIPCCYPPNMRSDQT RTTDYFV YVGA+NTSQLGGAIWQNM+EYMLA QIPEHIKTWQKWAVQ  KTQVMTNKTNVWLGEESHMH ASKRGNVEEVWVH GRAFLCLGE RV KNFNHMSM",
+              "subjectSeq": "EDFYFCYHKCGGEVGDASADLGANQLDDDSRDWNVYEPQDFNTHHWVGGGCYTFGGSSNIPCCYPPNMRSDQTHRTTDYFVYYVGARNTSQLGGAIWQNMEEYMLADQIPEHIKTWQKWAVQATKTQVMTNKTNVWLGEESHMHKASKRGNVEEVWVHHGRAFLCLGEVRVCKNFNHMSM"
+            }
+          ]
+        },
+        {
+          "id": "tq_b",
+          "description": "tq_b distant homolog of the first query",
+          "length": 176,
+          "hsps": [
+            {
+              "score": 135,
+              "eValue": 5e-45,
+              "identities": 85,
+              "positives": 95,
+              "gaps": 4,
+              "alignLength": 178,
+              "queryStart": 3,
+              "queryEnd": 180,
+              "subjectStart": 3,
+              "subjectEnd": 176,
+              "querySeq": "FYFCYHKCGGEVGDASADLGANQLDDDHRDWNVYEPQDFNTHHWVGGGCYTFHGSSNIPCCYPPNMRSDQTVRTTDYFVNYVGAQNTSQLGGAIWQNMDEYMLATQIPEHIKTWQKWAVQPHKTQVMTNKTNVWLGEESHMHFASKRGNVEEVWVHVGRAFLCLGECRVFKNFNHMSM",
+              "midline": "FY  Y  C GEVGDASADL    +D D  D      QD +    V  GCY+F GSS IPCCYP     +Q++  T YFV    AQ TS    A WQNMDE  L  Q P  IKTW K  +Q H T     K NVW+ E  HMH A K G  E V V V  +F C+ ECR   N NH SM",
+              "subjectSeq": "FYDMYIYCLGEVGDASADLCHLDMDADFTDMYRARYQDNSRQPAVLQGCYSFCGSSQIPCCYPDWDAKEQSLTCTTYFVTPCCAQVTS----AWWQNMDECQLGDQSPHSIKTWTKNQMQKHCTMNFFEKRNVWMVEAYHMHVAIKCGKFERVSVAVWPSFFCVHECRHQHNGNHFSM"
+            }
+          ]
+        },
+        {
+          "id": "tq_e",
+          "description": "tq_e fusion of pieces of both queries",
+          "length": 213,
+          "hsps": [
+            {
+              "score": 127,
+              "eValue": 2e-41,
+              "identities": 62,
+              "positives": 66,
+              "gaps": 0,
+              "alignLength": 92,
+              "queryStart": 1,
+              "queryEnd": 92,
+              "subjectStart": 1,
+              "subjectEnd": 92,
+              "querySeq": "ECFYFCYHKCGGEVGDASADLGANQLDDDHRDWNVYEPQDFNTHHWVGGGCYTFHGSSNIPCCYPPNMRSDQTVRTTDYFVNYVGAQNTSQL",
+              "midline": "ECFYFCYHKCGGEVGD  ADL ANQLDDD  DWNV EPQDF  H WVGGG Y FH SSN PCC PP   S QTVRT DYF+ Y    +  ++",
+              "subjectSeq": "ECFYFCYHKCGGEVGDHDADLIANQLDDDSIDWNVAEPQDFVFHQWVGGGSYMFHKSSNPPCCDPPQDVSIQTVRTMDYFIWYQADHDCHRI"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pq_second",
+      "description": "pq_second synthetic 233 aa query",
+      "length": 233,
+      "hits": [
+        {
+          "id": "tq_c",
+          "description": "tq_c homolog of the second query",
+          "length": 283,
+          "hsps": [
+            {
+              "score": 357,
+              "eValue": 6e-130,
+              "identities": 182,
+              "positives": 189,
+              "gaps": 0,
+              "alignLength": 233,
+              "queryStart": 1,
+              "queryEnd": 233,
+              "subjectStart": 26,
+              "subjectEnd": 258,
+              "querySeq": "WIPHPNPSNNPWVMPVGRNDVMERSICCFKDESLYIPLDFWMHDNGEHDIECELSWTRPQWHNPRICTLWIQKEGVPYEDGRIMNSAYDRMVQNPAWLALLLIEQSHNHRTDDDKHNQLTQNKGELDRAVQTFMIRRLERCYHYHDCNFFCNNFDDILRCGCTEHRTLCDKMMVWTRECMREFHTNYIASTERDSCVWFVVMIPVYEEGAAAPNNKTVFYQAIQWFFYYSLLT",
+              "midline": "+IP PNPS+NPWVMPVGRNDVMERSIC F DESLYI LDF MHDN EHDI  E SWTR QW N R+CTL IQKEGV YEDGRI NSAYD MVQNPAWL L LI   HN RTDDD  NQLTQ KG LDR VQ FMIRRL RCYHYHDCNFFCNNF +ILR GCTEHRTLCD MMVWT +CMR F TNYIASTE +S VWF VMIP+ EEGAA PNNKT FYQA QWFFY SL T",
+              "subjectSeq": "YIPQPNPSDNPWVMPVGRNDVMERSICWFLDESLYIILDFLMHDNYEHDITGECSWTREQWRNFRVCTLIIQKEGVCYEDGRIQNSAYDAMVQNPAWLYLRLIGNKHNLRTDDDCMNQLTQFKGYLDRHVQDFMIRRLLRCYHYHDCNFFCNNFLEILRHGCTEHRTLCDHMMVWTYDCMRWFITNYIASTEENSMVWFCVMIPMEEEGAATPNNKTWFYQARQWFFYISLET"
+            },
+            {
+              "score": 15.4,
+              "eValue": 4.5,
+              "identities": 4,
+              "positives": 5,
+              "gaps": 0,
+              "alignLength": 7,
+              "queryStart": 10,
+              "queryEnd": 16,
+              "subjectStart": 261,
+              "subjectEnd": 267,
+              "querySeq": "NPWVMPV",
+              "midline": "N W MP+",
+              "subjectSeq": "NKWYMPI"
+            }
+          ]
+        },
+        {
+          "id": "tq_e",
+          "description": "tq_e fusion of pieces of both queries",
+          "length": 213,
+          "hsps": [
+            {
+              "score": 176,
+              "eValue": 1e-59,
+              "identities": 83,
+              "positives": 84,
+              "gaps": 0,
+              "alignLength": 92,
+              "queryStart": 141,
+              "queryEnd": 232,
+              "subjectStart": 121,
+              "subjectEnd": 212,
+              "querySeq": "CYHYHDCNFFCNNFDDILRCGCTEHRTLCDKMMVWTRECMREFHTNYIASTERDSCVWFVVMIPVYEEGAAAPNNKTVFYQAIQWFFYYSLL",
+              "midline": "C HYHDCNFFCNNFDD+LRCGCTEHRTLCDKMMVWT EC RE HTNYIASTERD CVWFVVMIPVYEEGAAAPNNKTVFY AIQW FYY LL",
+              "subjectSeq": "CLHYHDCNFFCNNFDDLLRCGCTEHRTLCDKMMVWTCECAREHHTNYIASTERDECVWFVVMIPVYEEGAAAPNNKTVFYTAIQWPFYYDLL"
+            },
+            {
+              "score": 14.6,
+              "eValue": 7.3,
+              "identities": 5,
+              "positives": 6,
+              "gaps": 0,
+              "alignLength": 12,
+              "queryStart": 145,
+              "queryEnd": 156,
+              "subjectStart": 17,
+              "subjectEnd": 28,
+              "querySeq": "HDCNFFCNNFDD",
+              "midline": "HD +   N  DD",
+              "subjectSeq": "HDADLIANQLDD"
+            }
+          ]
+        },
+        {
+          "id": "tq_d",
+          "description": "tq_d fragment of the second query",
+          "length": 100,
+          "hsps": [
+            {
+              "score": 131,
+              "eValue": 2e-43,
+              "identities": 70,
+              "positives": 74,
+              "gaps": 0,
+              "alignLength": 100,
+              "queryStart": 61,
+              "queryEnd": 160,
+              "subjectStart": 1,
+              "subjectEnd": 100,
+              "querySeq": "WHNPRICTLWIQKEGVPYEDGRIMNSAYDRMVQNPAWLALLLIEQSHNHRTDDDKHNQLTQNKGELDRAVQTFMIRRLERCYHYHDCNFFCNNFDDILRC",
+              "midline": "WHN R CTLWI ++ V   DG IM SAYDRMVQN AWLALLLI QSHNHR DDDK+NQLTQNK E  RAV T MIRRL R Y YHD   FCN F D +RC",
+              "subjectSeq": "WHNKRECTLWIFRDWVWAIDGLIMVSAYDRMVQNCAWLALLLITQSHNHRHDDDKYNQLTQNKDEQSRAVYTQMIRRLWRFYVYHDVYHFCNMFVDHMRC"
+            }
+          ]
+        },
+        {
+          "id": "tq_a",
+          "description": "tq_a homolog of the first query",
+          "length": 180,
+          "hsps": [
+            {
+              "score": 15,
+              "eValue": 5.8,
+              "identities": 5,
+              "positives": 7,
+              "gaps": 0,
+              "alignLength": 10,
+              "queryStart": 102,
+              "queryEnd": 111,
+              "subjectStart": 137,
+              "subjectEnd": 146,
+              "querySeq": "LIEQSHNHRT",
+              "midline": "L E+SH H+ ",
+              "subjectSeq": "LGEESHMHKA"
+            }
+          ]
+        },
+        {
+          "id": "tq_b",
+          "description": "tq_b distant homolog of the first query",
+          "length": 176,
+          "hsps": [
+            {
+              "score": 14.2,
+              "eValue": 9,
+              "identities": 5,
+              "positives": 7,
+              "gaps": 0,
+              "alignLength": 13,
+              "queryStart": 138,
+              "queryEnd": 150,
+              "subjectStart": 162,
+              "subjectEnd": 174,
+              "querySeq": "LERCYHYHDCNFF",
+              "midline": "+  C H H+ N F",
+              "subjectSeq": "VHECRHQHNGNHF"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

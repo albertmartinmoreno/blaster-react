@@ -1,0 +1,10 @@
+{
+  "queries": [
+    {
+      "id": "pq_none",
+      "description": "pq_none synthetic 120 aa query unrelated to the database",
+      "length": 120,
+      "hits": []
+    }
+  ]
+}

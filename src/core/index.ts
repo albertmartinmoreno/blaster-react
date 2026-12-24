@@ -1,3 +1,4 @@
+export type { BlastParser } from './application/ports';
 export { hspQueryRange, mergeOverlappingRanges, queryCover } from './domain/coverage';
 export type { Range } from './domain/coverage';
 export {
@@ -13,3 +14,5 @@ export { BUCKET_COLORS, BUCKET_LABELS, eValueBucket, scoreBucket } from './domai
 export type { Bucket } from './domain/scoring';
 export { summarizeHit } from './domain/summary';
 export type { HitSummary } from './domain/summary';
+export { normalizeText } from './parsers/normalize';
+export { textParser } from './parsers/textParser';

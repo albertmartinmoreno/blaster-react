@@ -1,0 +1,181 @@
+import type { BlastParser } from '../application/ports';
+import { BlastParseError } from '../domain/errors';
+import type { Hit, Hsp, Query } from '../domain/model';
+import { normalizeText } from './normalize';
+
+/** A slice of the report that remembers where it starts, for error messages. */
+type Section = {
+  readonly lines: readonly string[];
+  /** Line number of `lines[0]` in the report, counting from 1. */
+  readonly firstLine: number;
+};
+
+const QUERY_START = /^Query=/;
+const HIT_START = /^>/;
+const HSP_START = /^ ?Score\s*=/;
+const LENGTH = /^\s*Length\s*=\s*([\d,]+)\s*$/;
+/** Lines that cannot belong to a definition, so its `Length=` line is missing. */
+const PAST_HEADER = /^(>|Query=|Sequences producing|\*{5}| ?Score\s*=)/;
+const NO_HITS = /\*+ No hits found \*+/;
+const ALIGNMENT_ROW = /^(Query|Sbjct)(?=[:\s])/;
+/** A row made only of gaps has no coordinates. */
+const ROW = /^(?:Query|Sbjct):?\s+(?:(\d+)\s+([A-Za-z*-]+)\s+(\d+)|(-+))\s*$/;
+
+function fail(message: string, line?: number): never {
+  const where = line === undefined ? '' : ` (line ${line})`;
+  throw new BlastParseError(`${message}${where}`, 'text', line);
+}
+
+/** Splits before every line matching `start`; anything ahead of the first one is dropped. */
+function splitSections({ lines, firstLine }: Section, start: RegExp): Section[] {
+  const starts = lines.flatMap((line, index) => (start.test(line) ? [index] : []));
+  return starts.map((from, i) => ({
+    lines: lines.slice(from, starts[i + 1]),
+    firstLine: firstLine + from,
+  }));
+}
+
+/** Reads a possibly wrapped definition and the `Length=` line that closes it. */
+function parseHeader({ lines, firstLine }: Section, prefix: RegExp) {
+  const definition = [(lines[0] ?? '').replace(prefix, '')];
+  for (const [index, line] of lines.entries()) {
+    if (index === 0) continue;
+    const match = LENGTH.exec(line);
+    if (match) {
+      const length = Number((match[1] ?? '').replaceAll(',', ''));
+      if (!(length > 0)) fail('Sequence length must be positive', firstLine + index);
+      const description = definition
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .join(' ');
+      return { id: description.split(/\s+/)[0] ?? '', description, length };
+    }
+    if (PAST_HEADER.test(line)) break;
+    definition.push(line);
+  }
+  return fail('Missing sequence length', firstLine);
+}
+
+function parseEValue(text: string): number {
+  // BLAST abbreviates 1e-100 as e-100.
+  return Number(text.startsWith('e') ? `1${text}` : text);
+}
+
+function parseStatistics({ lines, firstLine }: Section) {
+  const text = lines.join('\n');
+  const score = Number(/Score\s*=\s*([\d.e+-]+)\s+bits/.exec(text)?.[1]);
+  const eValue = parseEValue(/Expect(?:\(\d+\))?\s*=\s*([\d.e+-]+)/.exec(text)?.[1] ?? '?');
+  const identities = /Identities\s*=\s*(\d+)\/(\d+)/.exec(text);
+  if (Number.isNaN(score) || Number.isNaN(eValue) || !identities) {
+    fail('Incomplete HSP statistics', firstLine);
+  }
+  const count = (name: string) => new RegExp(`${name}\\s*=\\s*(\\d+)/`).exec(text)?.[1];
+  return {
+    score,
+    eValue,
+    identities: Number(identities[1]),
+    // Nucleotide reports omit positives: only identical bases count, as in the XML output.
+    positives: Number(count('Positives') ?? identities[1]),
+    gaps: Number(count('Gaps') ?? 0),
+    alignLength: Number(identities[2]),
+  };
+}
+
+function parseRow(line: string, lineNumber: number) {
+  const match = ROW.exec(line);
+  if (!match) fail('Malformed alignment line', lineNumber);
+  const [, start, residues, end, gapsOnly] = match;
+  const sequence = residues ?? gapsOnly ?? '';
+  return {
+    sequence,
+    column: line.indexOf(sequence),
+    start: start === undefined ? undefined : Number(start),
+    end: end === undefined ? undefined : Number(end),
+  };
+}
+
+/** Joins the wrapped Query / midline / Sbjct blocks of one HSP. */
+function parseAlignment({ lines, firstLine }: Section) {
+  let querySeq = '';
+  let midline = '';
+  let subjectSeq = '';
+  let queryStart: number | undefined;
+  let queryEnd: number | undefined;
+  let subjectStart: number | undefined;
+  let subjectEnd: number | undefined;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? '';
+    if (!ALIGNMENT_ROW.test(line)) continue;
+    const subjectLine = lines[i + 2] ?? '';
+    if (!line.startsWith('Query') || !subjectLine.startsWith('Sbjct')) {
+      fail('Incomplete alignment block', firstLine + i);
+    }
+    const query = parseRow(line, firstLine + i);
+    const subject = parseRow(subjectLine, firstLine + i + 2);
+    const width = query.sequence.length;
+    if (subject.sequence.length !== width) fail('Uneven alignment block', firstLine + i);
+
+    querySeq += query.sequence;
+    subjectSeq += subject.sequence;
+    // The midline starts in the same column as the sequences and may be right-trimmed.
+    midline += (lines[i + 1] ?? '').slice(query.column, query.column + width).padEnd(width);
+    queryStart ??= query.start;
+    queryEnd = query.end ?? queryEnd;
+    subjectStart ??= subject.start;
+    subjectEnd = subject.end ?? subjectEnd;
+    i += 2;
+  }
+
+  if (
+    queryStart === undefined ||
+    queryEnd === undefined ||
+    subjectStart === undefined ||
+    subjectEnd === undefined
+  ) {
+    fail('HSP without an alignment', firstLine);
+  }
+  return { queryStart, queryEnd, subjectStart, subjectEnd, querySeq, midline, subjectSeq };
+}
+
+function parseHsp(section: Section): Hsp {
+  const statistics = parseStatistics(section);
+  const alignment = parseAlignment(section);
+  if (alignment.querySeq.length !== statistics.alignLength) {
+    fail('Alignment is shorter or longer than its statistics say', section.firstLine);
+  }
+  return { ...statistics, ...alignment };
+}
+
+function parseHit(section: Section): Hit {
+  const header = parseHeader(section, HIT_START);
+  const hsps = splitSections(section, HSP_START).map(parseHsp);
+  if (hsps.length === 0) fail('Hit without alignments', section.firstLine);
+  return { ...header, hsps };
+}
+
+function parseQuery(section: Section): Query {
+  const header = parseHeader(section, QUERY_START);
+  const hits = splitSections(section, HIT_START).map(parseHit);
+  if (hits.length === 0 && !section.lines.some((line) => NO_HITS.test(line))) {
+    fail('Query has neither alignments nor a "No hits found" notice', section.firstLine);
+  }
+  return { ...header, hits };
+}
+
+/** Parser for the pairwise text report (`-outfmt 0`). */
+export const textParser: BlastParser = {
+  format: 'text',
+
+  canParse(text) {
+    const report = normalizeText(text);
+    return !/^\s*<(\?xml|BlastOutput)/.test(report) && /^Query=/m.test(report);
+  },
+
+  parse(text) {
+    const lines = normalizeText(text).split('\n');
+    const queries = splitSections({ lines, firstLine: 1 }, QUERY_START).map(parseQuery);
+    if (queries.length === 0) fail('No "Query=" section found');
+    return { queries };
+  },
+};
