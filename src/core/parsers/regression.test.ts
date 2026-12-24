@@ -59,3 +59,36 @@ describe('a search run with -parse_deflines', () => {
     ]);
   });
 });
+
+describe('ids longer than a line', () => {
+  it('joins what BLAST+ cut in two, and only that', () => {
+    const report = read('regression/blastp-long-id.txt');
+    // Cut at the width, and after a hyphen: neither leaves a space behind.
+    expect(report).toMatch(/_scaffold_000123_\nsample_ABC-2024-11_bin\.42/);
+    expect(report).toMatch(/-contig-7-\nlength-987654/);
+
+    const queries = bothFormats('blastp-long-id');
+    const node =
+      'NODE_12345_length_987654_cov_12.345678_pilon_round3_scaffold_000123_sample_ABC-2024-11_bin.42_contig_7_query';
+    const assembly =
+      'assembly-of-sample-ABC-2024-11-bin-42-scaffold-000123-contig-7-length-987654-coverage-12.345678-polished';
+    expect(queries.map(({ id, description }) => [id, description])).toEqual([
+      [node, `${node} some description here`],
+      [assembly, `${assembly} a hyphenated id`],
+      [
+        'lq_wrapped',
+        'lq_wrapped a hypothetical protein of the synthetic test organism, strain 1, chromosome II, whose description goes on over several lines in the N- or C- terminal region and ends here',
+      ],
+    ]);
+  });
+
+  it('reads a subject id longer than a line, which BLAST+ never cuts', () => {
+    const id =
+      'NODE_98765_length_123456_cov_99.000001_pilon_round3_scaffold_000456_sample_XYZ-2024-12_bin.7_contig_3_subject';
+    const [query] = bothFormats('blastp-long-id');
+    expect(query?.hits.map((hit) => [hit.id, hit.description])).toEqual([
+      [id, `${id} a subject with a very long id`],
+      ['lq_far', 'lq_far an ordinary subject'],
+    ]);
+  });
+});

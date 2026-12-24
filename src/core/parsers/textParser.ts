@@ -11,6 +11,9 @@ type Section = {
 };
 
 const QUERY_START = /^Query=/;
+const QUERY_LABEL = /^Query= ?/;
+/** How long BLAST+ lets the lines of a query's title grow, the label of the first one apart. */
+const QUERY_WIDTH = 68;
 const HIT_START = /^>/;
 const HSP_START = /^ ?Score\s*=/;
 const LENGTH = /^\s*Length\s*=\s*([\d,]+)\s*$/;
@@ -60,8 +63,47 @@ function splitHits({ lines, firstLine }: Section): Section[] {
   }));
 }
 
+/**
+ * Whether BLAST+ broke the `Query=` line inside a token, so that nothing goes between `line` and
+ * `next`. It breaks at the last space that fits, which it drops; in a line without one, after the
+ * last comma, else after the last hyphen, else at the width. A space-free line of exactly that width
+ * may also have ended at a space: it is read as cut, which keeps ids longer than the line whole.
+ */
+function cutsToken(line: string, next: string): boolean {
+  if (/\s/.test(line) || line.length > QUERY_WIDTH) return false;
+  const room = QUERY_WIDTH - line.length;
+  const head = next.split(/\s/, 1)[0] ?? '';
+  // After a comma or a hyphen: a space break, if what follows would have offered a later break.
+  if (line.endsWith(',')) return head.length > room && !head.slice(0, room).includes(',');
+  if (line.endsWith('-')) {
+    return head.length > room && !line.includes(',') && !/[,-]/.test(head.slice(0, room));
+  }
+  return room === 0 && !/[,-]/.test(line);
+}
+
+/** The lines of a definition as one, with a space wherever wrapping removed one. */
+function unwrap(lines: readonly string[], cuts: typeof cutsToken): string {
+  const parts = lines.filter((line) => line.trim() !== '');
+  const joined: string[] = [];
+  // From the last line up: whether a line was cut depends on the token after it, which may itself
+  // run over several lines. No more of what follows than a line could hold is needed.
+  let rest = '';
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const part = parts[i] ?? '';
+    const cut = cuts(part, rest);
+    joined[i] = part.trim() + (cut || i === parts.length - 1 ? '' : ' ');
+    rest = (cut ? part + rest : part).slice(0, QUERY_WIDTH + 1);
+  }
+  return joined.join('');
+}
+
 /** Reads a possibly wrapped definition and the `Length=` line that closes it. */
-function parseHeader({ lines, firstLine }: Section, prefix: RegExp) {
+function parseHeader(
+  { lines, firstLine }: Section,
+  prefix: RegExp,
+  // BLAST+ wraps the `>` lines of hits after spaces only.
+  cut: typeof cutsToken = () => false,
+) {
   const definition = [(lines[0] ?? '').replace(prefix, '')];
   let afterBlank = false;
   for (const [index, line] of lines.entries()) {
@@ -70,10 +112,7 @@ function parseHeader({ lines, firstLine }: Section, prefix: RegExp) {
     if (match) {
       const length = Number((match[1] ?? '').replaceAll(',', ''));
       if (!(length > 0)) fail('Sequence length must be positive', firstLine + index);
-      const description = definition
-        .map((part) => part.trim())
-        .filter(Boolean)
-        .join(' ');
+      const description = unwrap(definition, cut);
       return { id: description.split(/\s+/)[0] ?? '', description, length, end: index };
     }
     if (PAST_HEADER.test(line) || (afterBlank && HIT_START.test(line))) break;
@@ -218,7 +257,7 @@ function parseHit(section: Section): Hit {
 }
 
 function parseQuery(section: Section): Query {
-  const { id, description, length, end } = parseHeader(section, QUERY_START);
+  const { id, description, length, end } = parseHeader(section, QUERY_LABEL, cutsToken);
   // Only what follows the query's own header can hold hits: its title may wrap before a ">".
   const results = {
     lines: section.lines.slice(end + 1),

@@ -44,9 +44,29 @@ inputs are in `src/`, synthetic like the others.
 | `blastp-gt-query-title`   | blastp  | a query title that wraps onto a line starting with `>`                |
 | `blastp-gt-subject-title` | blastp  | the same in subject titles, in several hits                           |
 | `blastp-parse-deflines`   | blastp  | `-parse_deflines` (and `-evalue 1e-5`): a query without a description |
+| `blastp-long-id`          | blastp  | query and subject ids longer than a line (and `-evalue 1e-5`)         |
 
 `blastp-gt-subject-title` is built without `-parse_seqids`, which keeps the titles of merged entries
-whole, `>` included.
+whole, `>` included. `blastp-long-id` is built without it too, as `-parse_seqids` refuses such long
+ids.
+
+### How BLAST+ 2.17.0 wraps a title
+
+On the `>` lines of hits it breaks only after a space, which stays at the end of the line. The id it
+puts in front of a title is not wrapped.
+
+On the `Query=` line (`NStr::Wrap`, 68 characters without the label) it breaks at the last space that
+fits, and drops it. In a line without a space it breaks after the last comma, else after the last
+hyphen, else at the width, inside the token. The parser tells these apart by the line and the token
+that follows it, except in two cases, both read as a cut through the token, which keeps an id longer
+than a line whole:
+
+- a line of exactly 68 characters without a space, comma or hyphen: an id or word of exactly that
+  length, followed by a space, is glued to the next word;
+- a line without a space that ends in a comma or a hyphen, followed by a word too long to share the
+  line: the space after that comma or hyphen is lost.
+
+BLAST+ counts bytes, so a long token with non-ASCII characters can keep a space where it was cut.
 
 ## Regenerating
 

@@ -310,6 +310,12 @@ Known limits:
   own id reads `Query_1` is named by its definition, a definition that is literally `unnamed protein
   product` counts as none, and a query with an empty definition line is `Query_1` in text but
   `unnamed protein product` in XML.
+- The text report cuts a query id or word that is longer than its line, and the parser puts it
+  together again. It cannot always tell such a cut from a space: an id or word of exactly 68
+  characters, with no comma or hyphen, is read as glued to the word after it; a space is also lost
+  after a comma or a hyphen that ends a line holding no other space, when a very long word follows.
+  A long token with non-ASCII characters can keep a space where it was cut. The XML report has none
+  of these limits.
 - Meant for inputs up to about 5 MB. Parsing runs on the main thread and the views are not
   virtualized.
 - Scores and E values come at the precision each format prints them with, so the text and XML reports

@@ -61,3 +61,5 @@ out=$regression run blastp-gt-query-title blastp prot
 out=$regression seqids= run blastp-gt-subject-title blastp prot
 # -parse_deflines puts the XML query id in <Iteration_query-ID>, apart from the definition.
 out=$regression run blastp-parse-deflines blastp prot -parse_deflines -evalue 1e-5
+# Ids longer than a line of the report. -parse_seqids refuses such ids in a database.
+out=$regression seqids= run blastp-long-id blastp prot -evalue 1e-5

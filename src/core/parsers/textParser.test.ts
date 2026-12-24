@@ -286,6 +286,31 @@ describe('textParser.parse', () => {
     expect(failure(text).message).toMatch(/length/i);
   });
 
+  // BLAST+ wraps the `Query=` line at 68 characters; each case is how it breaks such a line.
+  const full = 'i'.repeat(68);
+  const short = 'i'.repeat(40);
+  it.each([
+    ['a token cut at the width', full, 'rest of it', `${full}rest of it`],
+    ['a token cut after a hyphen', `${short}-`, 'x'.repeat(30), `${short}-${'x'.repeat(30)}`],
+    ['a token cut after a comma', `${short},`, 'x'.repeat(30), `${short},${'x'.repeat(30)}`],
+    ['a space after a short line', short, 'x'.repeat(30), `${short} ${'x'.repeat(30)}`],
+    ['a space after a hyphen, before a word that fits', `${short}-`, 'or so', `${short}- or so`],
+    ['a space after a comma, before a word that fits', `${short},`, 'strain 2', `${short}, strain 2`],
+    // A comma would have been preferred to the hyphen, had BLAST+ cut the token.
+    ['a space after a hyphen, behind a comma', `a,${short}-`, 'x'.repeat(30), `a,${short}- ${'x'.repeat(30)}`],
+    ['a space after a full line of several words', `a ${'i'.repeat(66)}`, 'more', `a ${'i'.repeat(66)} more`],
+    ['a space after a full line with a comma', `a,${'i'.repeat(66)}`, 'more', `a,${'i'.repeat(66)} more`],
+  ])('unwraps a query title broken by %s', (_name, first, second, description) => {
+    const text = `Query= ${first}\n${second}\n\nLength=8\n\n***** No hits found *****\n`;
+    expect(textParser.parse(text).queries[0]?.description).toBe(description);
+  });
+
+  it('unwraps a token that runs over three lines', () => {
+    const lines = ['abc,', `${'x'.repeat(40)}-`, 'y'.repeat(40)];
+    const text = `Query= ${lines.join('\n')}\n\nLength=8\n\n***** No hits found *****\n`;
+    expect(textParser.parse(text).queries[0]?.description).toBe(lines.join(''));
+  });
+
   it('rejects text without a query', () => {
     expect(failure('nothing to see').format).toBe('text');
   });

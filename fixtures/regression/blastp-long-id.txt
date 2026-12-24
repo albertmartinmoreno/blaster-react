@@ -1,0 +1,137 @@
+BLASTP 2.17.0+
+
+
+Reference: Stephen F. Altschul, Thomas L. Madden, Alejandro A.
+Schaffer, Jinghui Zhang, Zheng Zhang, Webb Miller, and David J.
+Lipman (1997), "Gapped BLAST and PSI-BLAST: a new generation of
+protein database search programs", Nucleic Acids Res. 25:3389-3402.
+
+
+Reference for composition-based statistics: Alejandro A. Schaffer,
+L. Aravind, Thomas L. Madden, Sergei Shavirin, John L. Spouge, Yuri
+I. Wolf, Eugene V. Koonin, and Stephen F. Altschul (2001),
+"Improving the accuracy of PSI-BLAST protein database searches with
+composition-based statistics and other refinements", Nucleic Acids
+Res. 29:2994-3005.
+
+
+
+Database: blastp-long-id
+           2 sequences; 300 total letters
+
+
+
+Query= NODE_12345_length_987654_cov_12.345678_pilon_round3_scaffold_000123_
+sample_ABC-2024-11_bin.42_contig_7_query some description here
+
+Length=150
+                                                                      Score     E
+Sequences producing significant alignments:                          (Bits)  Value
+
+NODE_98765_length_123456_cov_99.000001_pilon_round3_scaffold_0004...  293     1e-108
+lq_far an ordinary subject                                            178     6e-63 
+
+
+>NODE_98765_length_123456_cov_99.000001_pilon_round3_scaffold_000456_sample_XYZ-2024-12_bin.7_contig_3_subject 
+a subject with 
+a very long id
+Length=150
+
+ Score = 293 bits (750),  Expect = 1e-108, Method: Compositional matrix adjust.
+ Identities = 139/150 (93%), Positives = 144/150 (96%), Gaps = 0/150 (0%)
+
+Query  1    RHDYEPRMESDFIWACIEFYTLGQWQIWYIDNHWHYTSKLHTRTHTLCSFFQTKESNEDL  60
+            R DYEPRMESDFIWAC+EFYTLGQWQIWYIDN WHYTSKLHTRTHT CSFFQTKESNEDL
+Sbjct  1    RLDYEPRMESDFIWACLEFYTLGQWQIWYIDNLWHYTSKLHTRTHTACSFFQTKESNEDL  60
+
+Query  61   SEWEPLAVSYYPPRKDGRCMLAVIWIYIIPFWDPASRMDVFCMKIVERLPGGKNTYCYSN  120
+            SEWEPLAVSY+PPRKDGRCMLAVIWIYIIPFWDP SRMDVFCM IVERLP GK+T+CYSN
+Sbjct  61   SEWEPLAVSYWPPRKDGRCMLAVIWIYIIPFWDPWSRMDVFCMWIVERLPEGKDTFCYSN  120
+
+Query  121  FMDAYPGQQLLYVMQKKTCPYRMQFFRRWV  150
+            FMDA+PGQQLLYVMQKKTCPYRMQFFRRWV
+Sbjct  121  FMDAHPGQQLLYVMQKKTCPYRMQFFRRWV  150
+
+
+>lq_far an ordinary subject
+Length=150
+
+ Score = 178 bits (451),  Expect = 6e-63, Method: Compositional matrix adjust.
+ Identities = 97/150 (65%), Positives = 101/150 (67%), Gaps = 0/150 (0%)
+
+Query  1    RHDYEPRMESDFIWACIEFYTLGQWQIWYIDNHWHYTSKLHTRTHTLCSFFQTKESNEDL  60
+            RHDY PR ESDF WA IEF  LG WQIWYIDNH HY SK  TRT T CSFF T+E NE +
+Sbjct  1    RHDYTPRCESDFYWARIEFGRLGYWQIWYIDNHGHYYSKPMTRTTTYCSFFWTEEYNEGM  60
+
+Query  61   SEWEPLAVSYYPPRKDGRCMLAVIWIYIIPFWDPASRMDVFCMKIVERLPGGKNTYCYSN  120
+            SE EPLAV YYPPR   R ML VI  Y   F D AS   VFCM I E+ PG  N YCYSN
+Sbjct  61   SEEEPLAVEYYPPRMKYRPMLKVIEGYEDTFNDCASYNCVFCMPIREKQPGPCNNYCYSN  120
+
+Query  121  FMDAYPGQQLLYVMQKKTCPYRMQFFRRWV  150
+            F DAY G  +LY MQ  TCP  M FFRRWV
+Sbjct  121  FGDAYDGGNILYEMQAMTCPNFMVFFRRWV  150
+
+
+
+Lambda      K        H        a         alpha
+   0.328    0.140    0.508    0.792     4.96 
+
+Gapped
+Lambda      K        H        a         alpha    sigma
+   0.267   0.0410    0.140     1.90     42.6     43.6 
+
+Effective search space used: 33282
+
+
+Query= assembly-of-sample-ABC-2024-11-bin-42-scaffold-000123-contig-7-
+length-987654-coverage-12.345678-polished a hyphenated id
+
+Length=100
+
+
+***** No hits found *****
+
+
+
+Lambda      K        H        a         alpha
+   0.326    0.136    0.458    0.792     4.96 
+
+Gapped
+Lambda      K        H        a         alpha    sigma
+   0.267   0.0410    0.140     1.90     42.6     43.6 
+
+Effective search space used: 21648
+
+
+Query= lq_wrapped a hypothetical protein of the synthetic test organism,
+strain 1, chromosome II, whose description goes on over several
+lines in the N- or C- terminal region and ends here
+
+Length=100
+
+
+***** No hits found *****
+
+
+
+Lambda      K        H        a         alpha
+   0.327    0.137    0.501    0.792     4.96 
+
+Gapped
+Lambda      K        H        a         alpha    sigma
+   0.267   0.0410    0.140     1.90     42.6     43.6 
+
+Effective search space used: 21648
+
+
+  Database: blastp-long-id
+    Posted date:  Dec 24, 2026  2:39 PM
+  Number of letters in database: 300
+  Number of sequences in database:  2
+
+
+
+Matrix: BLOSUM62
+Gap Penalties: Existence: 11, Extension: 1
+Neighboring words threshold: 11
+Window for multiple hits: 40
