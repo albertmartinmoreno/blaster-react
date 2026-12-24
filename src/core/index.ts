@@ -11,7 +11,7 @@ export {
 } from './domain/errors';
 export { formatEValue, formatPercent, formatScore, formatTotalScore } from './domain/format';
 export type { BlastReport, Hit, Hsp, Query } from './domain/model';
-export { residueColor } from './domain/residues';
+export { residueColor, residueTextColor } from './domain/residues';
 export { BUCKET_COLORS, BUCKET_LABELS, eValueBucket, scoreBucket } from './domain/scoring';
 export type { Bucket } from './domain/scoring';
 export { summarizeHit } from './domain/summary';

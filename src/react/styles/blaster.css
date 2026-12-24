@@ -29,7 +29,8 @@
   cursor: pointer;
 }
 
-.blaster-button:disabled {
+.blaster-button:disabled,
+.blaster-button[aria-disabled='true'] {
   opacity: 0.5;
   cursor: default;
 }

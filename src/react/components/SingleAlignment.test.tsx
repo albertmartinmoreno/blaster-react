@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -203,6 +203,12 @@ describe('SingleAlignment', () => {
     );
   });
 
+  it('never shows 100% identities for an imperfect match', async () => {
+    const value = alignment('A'.repeat(260), { identities: 259 });
+    await renderView('first', 60, query('q', 1000, hit('near', value)));
+    expect(stats()).toContain('Identities 259/260 (99%)');
+  });
+
   it('renders blocks of 60 with labelled, numbered rows', async () => {
     await renderView();
     expect(blocks()).toHaveLength(3);
@@ -243,7 +249,7 @@ describe('SingleAlignment', () => {
     const spans = [...blocks()[0]!.querySelectorAll('span')];
     expect(spans.map((span) => span.textContent)).toEqual([...'ARX*ARX*']);
     expect(spans[0]).toHaveStyle({ backgroundColor: residueColor('A'), color: '#000000' });
-    expect(spans[1]).toHaveStyle({ backgroundColor: residueColor('R') });
+    expect(spans[1]).toHaveStyle({ backgroundColor: residueColor('R'), color: '#FFFFFF' });
     expect(spans[2]!.getAttribute('style')).toBeNull();
     expect(spans[3]!.getAttribute('style')).toBeNull();
     // The midline is a single text node.
@@ -258,17 +264,34 @@ describe('SingleAlignment', () => {
     await renderView();
     const position = screen.getByText('HSP 1 of 3');
     expect(position).toHaveAttribute('aria-live', 'polite');
-    expect(button('Previous HSP')).toBeDisabled();
+    expect(button('Previous HSP')).toHaveAttribute('aria-disabled', 'true');
     await userEvent.click(button('Next HSP'));
     expect(position).toHaveTextContent('HSP 2 of 3');
     expect(stats()).toMatch(/^Score 20,/);
     expect(rows(blocks()[0]!)[0]).toBe('Query   1 MK 2');
-    expect(button('Previous HSP')).toBeEnabled();
+    expect(button('Previous HSP')).not.toHaveAttribute('aria-disabled');
     await userEvent.click(button('Next HSP'));
     expect(position).toHaveTextContent('HSP 3 of 3');
-    expect(button('Next HSP')).toBeDisabled();
+    expect(button('Next HSP')).toHaveAttribute('aria-disabled', 'true');
     await userEvent.click(button('Previous HSP'));
     expect(position).toHaveTextContent('HSP 2 of 3');
+  });
+
+  it.each([
+    ['Next HSP', 'HSP 3 of 3'],
+    ['Previous HSP', 'HSP 1 of 3'],
+  ])('keeps focus on %s at the end, where it does nothing', async (name, end) => {
+    await renderView();
+    await userEvent.click(button('Next HSP'));
+    expect(screen.getByText('HSP 2 of 3')).toBeInTheDocument();
+    act(() => button(name).focus());
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByText(end)).toBeInTheDocument();
+    expect(button(name)).toHaveFocus();
+    expect(button(name)).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.keyboard('{Enter} ');
+    expect(screen.getByText(end)).toBeInTheDocument();
+    expect(button(name)).toHaveFocus();
   });
 
   it('has no paging for a hit with one HSP', async () => {
@@ -307,11 +330,27 @@ describe('SingleAlignment', () => {
     expect(document.querySelector('b, i')).toBeNull();
   });
 
+  it('calls a hit with neither description nor id "hit"', async () => {
+    const value = { ...hit('', alignment('MK')), id: '' };
+    const { services } = await renderView('first', 60, query('q', 100, value));
+    expect(screen.getByRole('region', { name: 'Alignment of hit' })).toBeInTheDocument();
+    expect(screen.getByRole('heading')).toHaveTextContent('hit');
+    await userEvent.click(button('PNG'));
+    expect(services.exportView.mock.calls[0]![1].name).toBe('hit-alignment');
+  });
+
+  it('caps the file name stem at 80 characters', async () => {
+    const value = hit(`a|${'b'.repeat(200)} rest`, alignment('MK'));
+    const { services } = await renderView('first', 60, query('q', 100, value));
+    await userEvent.click(button('PNG'));
+    expect(services.exportView.mock.calls[0]![1].name).toBe(`a_${'b'.repeat(78)}-alignment`);
+  });
+
   it.each([null, 'first', 'second'] as const)(
     'has no accessibility violations with %s selected',
     async (select) => {
       const { container } = await renderView(select);
-      // jsdom has no canvas; contrast is checked in the browser tests.
+      // jsdom has no canvas; residue contrast is checked in core/domain/residues.test.ts.
       const results = await axe(container, { rules: { 'color-contrast': { enabled: false } } });
       expect(results.violations).toEqual([]);
     },

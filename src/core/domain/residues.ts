@@ -24,3 +24,20 @@ const RESIDUE_COLORS: ReadonlyMap<string, string> = new Map([
 export function residueColor(char: string): string {
   return RESIDUE_COLORS.get(char) ?? '#FFFFFF';
 }
+
+/** WCAG 2.x relative luminance of a `#RRGGBB` colour. */
+function luminance(color: string): number {
+  const [r, g, b] = [1, 3, 5].map((at) => {
+    const channel = parseInt(color.slice(at, at + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+}
+
+/** Black or white, whichever contrasts more with the colour of the residue. */
+export function residueTextColor(char: string): '#000000' | '#FFFFFF' {
+  const background = luminance(residueColor(char));
+  const withBlack = (background + 0.05) / 0.05;
+  const withWhite = 1.05 / (background + 0.05);
+  return withBlack >= withWhite ? '#000000' : '#FFFFFF';
+}

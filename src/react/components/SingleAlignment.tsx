@@ -3,6 +3,7 @@ import {
   formatEValue,
   formatScore,
   residueColor,
+  residueTextColor,
   summarizeHit,
   type Hsp,
 } from '../../core/index';
@@ -12,9 +13,8 @@ import { ExportButtons } from './ExportButtons';
 
 const DEFAULT_LINE_LENGTH = 60;
 const MIN_LINE_LENGTH = 10;
+const MAX_FILE_STEM = 80;
 
-/** Set inline with the residue's background, so that it is legible whatever the theme. */
-const RESIDUE_TEXT = '#000000';
 /** What `residueColor` gives for a character it does not know. */
 const NO_COLOR = '#FFFFFF';
 
@@ -85,8 +85,11 @@ function residues(sequence: string) {
   return Array.from(sequence, (char, i) => {
     if (char === '-') return char;
     const color = residueColor(char);
+    // Both set inline, so that residues are legible whatever the theme.
     const style =
-      color === NO_COLOR ? undefined : { backgroundColor: color, color: RESIDUE_TEXT };
+      color === NO_COLOR
+        ? undefined
+        : { backgroundColor: color, color: residueTextColor(char) };
     return (
       <span key={i} style={style}>
         {char}
@@ -148,9 +151,16 @@ export function SingleAlignment({
     );
   }
 
-  const name = hit.description || hit.id;
-  const fileName = name.trim().split(/\s+/)[0]!.replace(/[^A-Za-z0-9._-]/g, '_');
+  const name = hit.description || hit.id || 'hit';
+  const fileName = name
+    .trim()
+    .split(/\s+/)[0]!
+    .replace(/[^A-Za-z0-9._-]/g, '_')
+    .slice(0, MAX_FILE_STEM);
   const { identityPercent } = summarizeHit({ ...hit, hsps: [hsp] }, query.length);
+  // At either end a button is only marked as disabled: the attribute would drop keyboard focus.
+  const atFirst = hspIndex === 0;
+  const atLast = hspIndex === hit.hsps.length - 1;
   const share = (count: number, percent = Math.round((100 * count) / hsp.alignLength)) =>
     `${count}/${hsp.alignLength} (${percent}%)`;
 
@@ -162,8 +172,10 @@ export function SingleAlignment({
             <button
               type="button"
               className="blaster-button"
-              disabled={hspIndex === 0}
-              onClick={() => pageHsp(-1)}
+              aria-disabled={atFirst || undefined}
+              onClick={() => {
+                if (!atFirst) pageHsp(-1);
+              }}
             >
               Previous HSP
             </button>
@@ -171,8 +183,10 @@ export function SingleAlignment({
             <button
               type="button"
               className="blaster-button"
-              disabled={hspIndex === hit.hsps.length - 1}
-              onClick={() => pageHsp(1)}
+              aria-disabled={atLast || undefined}
+              onClick={() => {
+                if (!atLast) pageHsp(1);
+              }}
             >
               Next HSP
             </button>
