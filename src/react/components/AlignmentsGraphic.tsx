@@ -40,11 +40,14 @@ function scaleTicks(length: number) {
   return [...new Set([1, ...fifths])].filter((tick) => tick >= 1);
 }
 
+/** Two decimals are finer than a device pixel at any size the drawing is shown at. */
+const round = (value: number) => Math.round(value * 100) / 100;
+
 /** Where a range of the query is drawn; short ranges are widened so that they stay visible. */
 function barGeometry(start: number, end: number, queryLength: number) {
   const width = Math.max(MIN_RECT_WIDTH, ((end - start + 1) / queryLength) * PLOT_WIDTH);
   const x = Math.min(((start - 1) / queryLength) * PLOT_WIDTH, PLOT_WIDTH - width);
-  return { x, width };
+  return { x: round(x), width: round(width) };
 }
 
 type HitRowProps = {
@@ -212,7 +215,7 @@ export function AlignmentsGraphic({ className }: { className?: string }) {
             />
             <g data-scale="">
               {scaleTicks(query.length).map((tick) => {
-                const x = tick === 1 ? 0 : (tick / query.length) * PLOT_WIDTH;
+                const x = tick === 1 ? 0 : round((tick / query.length) * PLOT_WIDTH);
                 const anchor = x === 0 ? 'start' : x === PLOT_WIDTH ? 'end' : 'middle';
                 return (
                   <text key={tick} x={x} y={SCALE_Y} textAnchor={anchor}>

@@ -122,6 +122,15 @@ describe('AlignmentsGraphic', () => {
     }
   });
 
+  it('writes coordinates with two decimals at most', async () => {
+    const { container } = await renderGraphic(query('thirds', 3, hit('middle', hsp(2, 2))));
+    const numbers = [...container.querySelectorAll('svg rect, svg text')].flatMap((element) =>
+      ['x', 'width'].map((name) => element.getAttribute(name)).filter((value) => value !== null),
+    );
+    expect(numbers).toContain('333.33');
+    for (const value of numbers) expect(value).toMatch(/^-?\d+(\.\d{1,2})?$/);
+  });
+
   it('colours by score or E value, in colour or grayscale', async () => {
     await renderGraphic();
     const { color, grayscale } = BUCKET_COLORS;
