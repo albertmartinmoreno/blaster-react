@@ -271,6 +271,21 @@ describe('textParser.parse', () => {
     expect(performance.now() - start).toBeLessThan(500);
   });
 
+  it.each([
+    ['in the query header', 'Query= q\n'],
+    ['in a hit', 'Query= q\n\nLength=8\n\n'],
+  ])('rejects thousands of ">" lines without a "Length=" %s', (_name, start) => {
+    const report = start + '>x\n'.repeat(200_000);
+    const time = performance.now();
+    expect(failure(report).message).toMatch(/length/i);
+    expect(performance.now() - time).toBeLessThan(500);
+  });
+
+  it('does not lend the length of the first hit to a query that has none', () => {
+    const text = 'Query= q\n\n>s subject\nLength=4\n\n***** No hits found *****\n';
+    expect(failure(text).message).toMatch(/length/i);
+  });
+
   it('rejects text without a query', () => {
     expect(failure('nothing to see').format).toBe('text');
   });

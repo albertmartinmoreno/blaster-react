@@ -379,6 +379,7 @@ Two more size the graphic: `--blaster-graphic-max-height` and `--blaster-graphic
 | Hit selected, then query changes | selection reset by the reducer |
 | Windows line endings, BOM | normalized before parsing |
 | Several concatenated reports, text or XML | all queries collected |
+| Text title that wraps before `>`, as titles of merged entries do | the line continues the title. A hit starts at a `>` line after the query's `Length=`, and further `>` lines before its own `Length=` belong to it; a `>` line after a blank one never continues a definition |
 | XML `<Iteration>` without `<Iteration_hits>` (optional in the DTD) | a query with zero hits; with a `<Hit>` element present, `BlastParseError` |
 | BLAST XML2 (`<BlastOutput2>`) | `UnsupportedFormatError` |
 | Negative or non-finite score or e-value; identities, positives or gaps negative, fractional or above the alignment length; XML counts or coordinates that are not plain integers | `BlastParseError` |
@@ -467,3 +468,4 @@ person is still owed before the first release.
 | 26 | Theming through `--blaster-*` variables the library only reads | declare the public variables with defaults | a consumer's value applies from any ancestor, in both themes |
 | 27 | Display formatters and the percentage rule live in the domain | format in each view and in the CSV | screen and CSV cannot drift apart |
 | 28 | Concatenated reports, text or XML, are read as one | reject; read the first only | multi-run files are common and nothing is dropped silently |
+| 29 | A text hit is delimited by `>` and its `Length=` line, not by `>` alone | every `>` line starts a hit | BLAST+ wraps a title before a `>` inside it |

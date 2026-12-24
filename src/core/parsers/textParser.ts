@@ -14,8 +14,12 @@ const QUERY_START = /^Query=/;
 const HIT_START = /^>/;
 const HSP_START = /^ ?Score\s*=/;
 const LENGTH = /^\s*Length\s*=\s*([\d,]+)\s*$/;
-/** Lines that cannot belong to a definition, so its `Length=` line is missing. */
-const PAST_HEADER = /^(>|Query=|Sequences producing|\*{5}| ?Score\s*=)/;
+/**
+ * Lines that cannot belong to a definition, so its `Length=` line is missing. A `>` line is not one
+ * of them: BLAST+ wraps a title such as `one >gi|2| two` before its `>`. A wrapped definition holds no
+ * blank line, though, so a `>` line after one is the first hit.
+ */
+const PAST_HEADER = /^(Query=|Sequences producing|\*{5}| ?Score\s*=)/;
 const NO_HITS = /\*{5} No hits found \*{5}/;
 const ALIGNMENT_ROW = /^(Query|Sbjct)(?=[:\s])/;
 /** A row made only of gaps has no coordinates. */
@@ -35,9 +39,31 @@ function splitSections({ lines, firstLine }: Section, start: RegExp): Section[] 
   }));
 }
 
+/**
+ * One section per hit: its `>` line starts it, and further `>` lines before the `Length=` line are
+ * the rest of a wrapped title.
+ */
+function splitHits({ lines, firstLine }: Section): Section[] {
+  const starts: number[] = [];
+  let inHeader = false;
+  for (const [index, line] of lines.entries()) {
+    if (inHeader) {
+      inHeader = !LENGTH.test(line);
+    } else if (HIT_START.test(line)) {
+      starts.push(index);
+      inHeader = true;
+    }
+  }
+  return starts.map((from, i) => ({
+    lines: lines.slice(from, starts[i + 1]),
+    firstLine: firstLine + from,
+  }));
+}
+
 /** Reads a possibly wrapped definition and the `Length=` line that closes it. */
 function parseHeader({ lines, firstLine }: Section, prefix: RegExp) {
   const definition = [(lines[0] ?? '').replace(prefix, '')];
+  let afterBlank = false;
   for (const [index, line] of lines.entries()) {
     if (index === 0) continue;
     const match = LENGTH.exec(line);
@@ -48,9 +74,10 @@ function parseHeader({ lines, firstLine }: Section, prefix: RegExp) {
         .map((part) => part.trim())
         .filter(Boolean)
         .join(' ');
-      return { id: description.split(/\s+/)[0] ?? '', description, length };
+      return { id: description.split(/\s+/)[0] ?? '', description, length, end: index };
     }
-    if (PAST_HEADER.test(line)) break;
+    if (PAST_HEADER.test(line) || (afterBlank && HIT_START.test(line))) break;
+    afterBlank ||= line.trim() === '';
     definition.push(line);
   }
   return fail('Missing sequence length', firstLine);
@@ -184,19 +211,24 @@ function parseHsp(section: Section): Hsp {
 }
 
 function parseHit(section: Section): Hit {
-  const header = parseHeader(section, HIT_START);
+  const { id, description, length } = parseHeader(section, HIT_START);
   const hsps = splitSections(section, HSP_START).map(parseHsp);
   if (hsps.length === 0) fail('Hit without alignments', section.firstLine);
-  return { ...header, hsps };
+  return { id, description, length, hsps };
 }
 
 function parseQuery(section: Section): Query {
-  const header = parseHeader(section, QUERY_START);
-  const hits = splitSections(section, HIT_START).map(parseHit);
+  const { id, description, length, end } = parseHeader(section, QUERY_START);
+  // Only what follows the query's own header can hold hits: its title may wrap before a ">".
+  const results = {
+    lines: section.lines.slice(end + 1),
+    firstLine: section.firstLine + end + 1,
+  };
+  const hits = splitHits(results).map(parseHit);
   if (hits.length === 0 && !section.lines.some((line) => NO_HITS.test(line))) {
     fail('Query has neither alignments nor a "No hits found" notice', section.firstLine);
   }
-  return { ...header, hits };
+  return { id, description, length, hits };
 }
 
 /** Parser for the pairwise text report (`-outfmt 0`). */

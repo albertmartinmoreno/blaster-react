@@ -1,0 +1,116 @@
+BLASTP 2.17.0+
+
+
+Reference: Stephen F. Altschul, Thomas L. Madden, Alejandro A.
+Schaffer, Jinghui Zhang, Zheng Zhang, Webb Miller, and David J.
+Lipman (1997), "Gapped BLAST and PSI-BLAST: a new generation of
+protein database search programs", Nucleic Acids Res. 25:3389-3402.
+
+
+Reference for composition-based statistics: Alejandro A. Schaffer,
+L. Aravind, Thomas L. Madden, Sergei Shavirin, John L. Spouge, Yuri
+I. Wolf, Eugene V. Koonin, and Stephen F. Altschul (2001),
+"Improving the accuracy of PSI-BLAST protein database searches with
+composition-based statistics and other refinements", Nucleic Acids
+Res. 29:2994-3005.
+
+
+
+Database: blastp-gt-subject-title
+           3 sequences; 450 total letters
+
+
+
+Query= gts_query an ordinary query
+
+Length=150
+                                                                      Score     E
+Sequences producing significant alignments:                          (Bits)  Value
+
+gi|111|ref|NP_000111.1| first merged protein of the hypothetical ...  299     7e-111
+gi|444|ref|NP_000444.1| another merged protein, longer superfamil...  238     1e-86 
+gi|666|ref|NP_000666.1| a plain subject                               181     4e-64 
+
+
+>gi|111|ref|NP_000111.1| first merged protein of the hypothetical 
+>gi|222|gb|AAB00002.1| second title, the same sequence under 
+its other name >gi|333|emb|CAA00003.1| third title
+Length=150
+
+ Score = 299 bits (766),  Expect = 7e-111, Method: Compositional matrix adjust.
+ Identities = 143/150 (95%), Positives = 144/150 (96%), Gaps = 0/150 (0%)
+
+Query  1    IGPVPFMCILPISIHQFYGSRSHKAHMCILTKCPFKWYNRYKCRLDGANSCPCNCIAPFS  60
+            IGPVPFMCILPISIH FYGSRSHKAHMCILTKCPFKWYNR+KC LDG NSCPCNCIAPFS
+Sbjct  1    IGPVPFMCILPISIHAFYGSRSHKAHMCILTKCPFKWYNRWKCMLDGDNSCPCNCIAPFS  60
+
+Query  61   PEGQRKNHYLPFGTSLIQTCCTEASLRNYLFNSIFRDPEYSEVCRKNPGDVIVTQQGCNW  120
+            PEGQRKNHYLPFGTSLIQTCCTEASLRNYLF SIFRDPEYSEVCRKNPGDVIVTQQGCNW
+Sbjct  61   PEGQRKNHYLPFGTSLIQTCCTEASLRNYLFCSIFRDPEYSEVCRKNPGDVIVTQQGCNW  120
+
+Query  121  EAGKGTFVLTWWIVWDHFCVHSEYFSSLGF  150
+            EAG GTF LTWWIVWDHFCVHSEYFSSLGF
+Sbjct  121  EAGAGTFKLTWWIVWDHFCVHSEYFSSLGF  150
+
+
+>gi|444|ref|NP_000444.1| another merged protein, longer superfamily 
+>gi|555|gb|AAB00005.1| its twin
+Length=150
+
+ Score = 238 bits (607),  Expect = 1e-86, Method: Compositional matrix adjust.
+ Identities = 120/150 (80%), Positives = 121/150 (81%), Gaps = 0/150 (0%)
+
+Query  1    IGPVPFMCILPISIHQFYGSRSHKAHMCILTKCPFKWYNRYKCRLDGANSCPCNCIAPFS  60
+            IG VPFMCILPIS HQFYGSRSHKAHMCILTKCPFKW N  KCRLDGANS PCNC A  S
+Sbjct  1    IGYVPFMCILPISYHQFYGSRSHKAHMCILTKCPFKWENGRKCRLDGANSHPCNCGALHS  60
+
+Query  61   PEGQRKNHYLPFGTSLIQTCCTEASLRNYLFNSIFRDPEYSEVCRKNPGDVIVTQQGCNW  120
+            PE QRKN  LPFG S I TCC  AS RNY FNSIFR+P  SEVC  NP DV V QQGCNW
+Sbjct  61   PEWQRKNDKLPFGFSYIGTCCAFASDRNYQFNSIFRNPPLSEVCSHNPYDVAVVQQGCNW  120
+
+Query  121  EAGKGTFVLTWWIVWDHFCVHSEYFSSLGF  150
+            EAGKGTFVLTWW VWDHFCVH EYFS LGF
+Sbjct  121  EAGKGTFVLTWWTVWDHFCVHCEYFSPLGF  150
+
+
+>gi|666|ref|NP_000666.1| a plain subject
+Length=150
+
+ Score = 181 bits (459),  Expect = 4e-64, Method: Compositional matrix adjust.
+ Identities = 99/150 (66%), Positives = 103/150 (69%), Gaps = 0/150 (0%)
+
+Query  1    IGPVPFMCILPISIHQFYGSRSHKAHMCILTKCPFKWYNRYKCRLDGANSCPCNCIAPFS  60
+            IGP   M  L IS HQF GSRS KA M +LTKCPF WY RYKCRLD A SC CNCIAPF 
+Sbjct  1    IGPYLGMNFLAISKHQFTGSRSRKAEMDLLTKCPFWWYGRYKCRLDDATSCNCNCIAPFY  60
+
+Query  61   PEGQRKNHYLPFGTSLIQTCCTEASLRNYLFNSIFRDPEYSEVCRKNPGDVIVTQQGCNW  120
+             E QR  H LPFG SLIQT C +ASLRNY  N  FRDP YS  C KN GDVI TQQG   
+Sbjct  61   WEMQRPPHMLPFGVSLIQTMCHQASLRNYCQNQEFRDPWYSIDCIKNTGDVIFTQQGAPN  120
+
+Query  121  EAGKGTFVLTWWIVWDHFCVHSEYFSSLGF  150
+            E G GT VL  WIVW +F V +EYFSSLG 
+Sbjct  121  ELGAGTLVLFPWIVWYNFIVCAEYFSSLGM  150
+
+
+
+Lambda      K        H        a         alpha
+   0.327    0.141    0.514    0.792     4.96 
+
+Gapped
+Lambda      K        H        a         alpha    sigma
+   0.267   0.0410    0.140     1.90     42.6     43.6 
+
+Effective search space used: 48387
+
+
+  Database: blastp-gt-subject-title
+    Posted date:  Dec 24, 2026  2:37 PM
+  Number of letters in database: 450
+  Number of sequences in database:  3
+
+
+
+Matrix: BLOSUM62
+Gap Penalties: Existence: 11, Extension: 1
+Neighboring words threshold: 11
+Window for multiple hits: 40

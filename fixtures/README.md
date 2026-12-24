@@ -4,6 +4,7 @@
 | ------------ | ---------------------------------------------------------------------- |
 | `src/`       | FASTA inputs: `N.query.fasta` and `N.db.fasta` for each run `N`        |
 | `generated/` | BLAST+ reports for each run: `N.txt` (`-outfmt 0`), `N.xml` (`-outfmt 5`) |
+| `regression/` | The same, for searches that once broke a parser                       |
 | `golden/`    | Table rows that upstream BlasterJS renders for those reports           |
 | `user/`      | Real BLAST outputs added by maintainers                                |
 
@@ -29,7 +30,22 @@ truth. Each definition line says what its sequence is meant to exercise.
 | `blastx-basic`          | blastx  | translated query, positive and negative frames, a query name wrapped over two lines              |
 
 Apart from the `-evalue` above, every search uses the program defaults. Databases are built with
-`makeblastdb -parse_seqids`, so that hit ids are the same in the text and XML reports.
+`makeblastdb -parse_seqids`, so that hit ids are the same in the text and XML reports (see below for
+the exceptions among the regression runs).
+
+## Regression runs
+
+`regression/` holds reports of searches that once broke a parser. They have no golden files: the
+tests state the expected values, and check that the text and XML parses of each run agree. Their
+inputs are in `src/`, synthetic like the others.
+
+| Run                       | Program | What it covers                                                        |
+| ------------------------- | ------- | --------------------------------------------------------------------- |
+| `blastp-gt-query-title`   | blastp  | a query title that wraps onto a line starting with `>`                |
+| `blastp-gt-subject-title` | blastp  | the same in subject titles, in several hits                           |
+
+`blastp-gt-subject-title` is built without `-parse_seqids`, which keeps the titles of merged entries
+whole, `>` included.
 
 ## Regenerating
 

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BlastParseError } from '../domain/errors';
-import type { Hsp } from '../domain/model';
-import { read, runs, tableComparison } from './testSupport';
+import { expectSameReport, read, runs, tableComparison } from './testSupport';
 import { textParser } from './textParser';
 import { xmlParser } from './xmlParser';
 
@@ -263,52 +262,9 @@ describe('xmlParser.parse', () => {
   });
 });
 
-const exactFields = ({ score, eValue, ...rest }: Hsp) => {
-  void score;
-  void eValue;
-  return rest;
-};
-
-/**
- * The e-value as BLAST+ rounds it for the text report: one significant digit when small, so the
- * two formats can differ by up to 50% while standing for the same number.
- */
-function asPrinted(eValue: number): number {
-  if (eValue < 0.0009) return Number(eValue.toExponential(0));
-  const decimals = eValue < 0.1 ? 3 : eValue < 1 ? 2 : eValue < 10 ? 1 : 0;
-  return Number(eValue.toFixed(decimals));
-}
-
 describe('text and XML parsers', () => {
   it.each(runs)('agree on %s', (run) => {
     const text = textParser.parse(read(`generated/${run}.txt`)).queries;
-    const xml = parseRun(run).queries;
-    const shape = (queries: typeof xml) =>
-      queries.map(({ id, description, length, hits }) => ({
-        id,
-        description,
-        length,
-        hits: hits.map((hit) => ({
-          id: hit.id,
-          description: hit.description,
-          length: hit.length,
-          hsps: hit.hsps.map(exactFields),
-        })),
-      }));
-    expect(shape(xml)).toEqual(shape(text));
-
-    const xmlHsps = xml.flatMap((q) => q.hits).flatMap((hit) => hit.hsps);
-    text
-      .flatMap((q) => q.hits)
-      .flatMap((hit) => hit.hsps)
-      .forEach((printed, i) => {
-        const precise = xmlHsps[i] as Hsp;
-        expect(Math.abs(printed.score - precise.score)).toBeLessThan(1);
-        if (printed.eValue === 0) {
-          expect(precise.eValue).toBeLessThan(1e-179);
-        } else {
-          expect(printed.eValue).toBe(asPrinted(precise.eValue));
-        }
-      });
+    expectSameReport(text, parseRun(run).queries);
   });
 });

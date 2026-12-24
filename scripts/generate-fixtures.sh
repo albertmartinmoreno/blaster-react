@@ -6,6 +6,7 @@ set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 src=$root/fixtures/src
 out=$root/fixtures/generated
+regression=$root/fixtures/regression
 
 if [[ -z ${BLAST_BIN:-} ]]; then
   for dir in "$root"/.tools/ncbi-blast-*/bin; do
@@ -23,9 +24,13 @@ fi
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-mkdir -p "$out"
+mkdir -p "$out" "$regression"
+
+# Makes the XML hit ids match the ids shown in the text report. `seqids= run ...` builds without it.
+seqids=-parse_seqids
 
 # run NAME PROGRAM DBTYPE [extra search options...]
+# The reports go to $out.
 run() {
   local name=$1 program=$2 dbtype=$3
   shift 3
@@ -33,8 +38,7 @@ run() {
   cp "$src/$name.db.fasta" "$src/$name.query.fasta" "$work/"
   (
     cd "$work"
-    # -parse_seqids makes the XML hit ids match the ids shown in the text report.
-    "$BLAST_BIN/makeblastdb" -in "$name.db.fasta" -dbtype "$dbtype" -parse_seqids \
+    "$BLAST_BIN/makeblastdb" -in "$name.db.fasta" -dbtype "$dbtype" ${seqids:+"$seqids"} \
       -title "$name" -out "$name" >/dev/null
     for format in 0:txt 5:xml; do
       "$BLAST_BIN/$program" -db "$name" -query "$name.query.fasta" \
@@ -50,3 +54,8 @@ run blastp-basic          blastp prot
 run blastp-two-queries    blastp prot
 run blastp-no-hits        blastp prot -evalue 1e-5
 run blastx-basic          blastx prot
+
+# Searches that once broke a parser. They have no golden files.
+out=$regression run blastp-gt-query-title blastp prot
+# Without -parse_seqids the titles of merged entries stay whole, " >" included.
+out=$regression seqids= run blastp-gt-subject-title blastp prot
