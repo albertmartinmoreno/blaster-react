@@ -1,10 +1,19 @@
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { playwright } from '@vitest/browser-playwright';
 import type { Download } from 'playwright';
 import { configDefaults, defineConfig } from 'vitest/config';
 import type { BrowserCommand } from 'vitest/node';
 
 const browserTests = '**/*.browser.test.{ts,tsx}';
+
+// The examples of the README import the package by its name; tests give them the sources.
+const source = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+const packageAlias = [
+  { find: /^blaster-react$/, replacement: source('src/react/index.ts') },
+  { find: /^blaster-react\/core$/, replacement: source('src/core/index.ts') },
+  { find: /^blaster-react\/styles\.css$/, replacement: source('src/react/styles/blaster.css') },
+];
 
 // Downloads are only visible to Playwright, so browser tests reach them through these commands.
 let download: Promise<Download>;
@@ -38,6 +47,7 @@ export default defineConfig({
         },
       },
       {
+        resolve: { alias: packageAlias },
         test: {
           name: 'react',
           environment: 'jsdom',
