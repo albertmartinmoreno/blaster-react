@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef } from 'react';
+import { memo, useMemo, useRef, type CSSProperties } from 'react';
 import {
   formatEValue,
   formatScore,
@@ -80,18 +80,30 @@ export function splitAlignment(hsp: Hsp, lineLength: number): readonly Alignment
   }));
 }
 
+const residueStyles = new Map<string, CSSProperties | undefined>();
+
+/**
+ * The colours of a residue, worked out once per character: an alignment has thousands of residues
+ * and only a few dozen different ones. Both are set inline, so that residues are legible whatever
+ * the theme.
+ */
+function residueStyle(char: string): CSSProperties | undefined {
+  if (!residueStyles.has(char)) {
+    const color = residueColor(char);
+    residueStyles.set(
+      char,
+      color === NO_COLOR ? undefined : { backgroundColor: color, color: residueTextColor(char) },
+    );
+  }
+  return residueStyles.get(char);
+}
+
 /** One span per residue, coloured if the residue is known; gaps are left as text. */
 function residues(sequence: string) {
   return Array.from(sequence, (char, i) => {
     if (char === '-') return char;
-    const color = residueColor(char);
-    // Both set inline, so that residues are legible whatever the theme.
-    const style =
-      color === NO_COLOR
-        ? undefined
-        : { backgroundColor: color, color: residueTextColor(char) };
     return (
-      <span key={i} style={style}>
+      <span key={i} style={residueStyle(char)}>
         {char}
       </span>
     );
