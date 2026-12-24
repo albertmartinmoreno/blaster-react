@@ -1,14 +1,17 @@
 /** Fixture access and golden-row comparison shared by the parser tests. */
 import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { BlastParser } from '../application/ports';
 import type { Query } from '../domain/model';
 import { summarizeHit } from '../domain/summary';
 
-const fixtures = new URL('../../../fixtures/', import.meta.url);
+// A path, not `new URL(…, import.meta.url)`, which Vite turns into an http URL under jsdom.
+const fixtures = join(dirname(fileURLToPath(import.meta.url)), '../../../fixtures');
 
-export const read = (path: string) => readFileSync(new URL(path, fixtures), 'utf8');
+export const read = (path: string) => readFileSync(join(fixtures, path), 'utf8');
 
-export const generated = readdirSync(new URL('generated/', fixtures));
+export const generated = readdirSync(join(fixtures, 'generated'));
 
 export const runs = generated.filter((f) => f.endsWith('.txt')).map((f) => f.slice(0, -4));
 

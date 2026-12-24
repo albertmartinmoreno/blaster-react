@@ -29,6 +29,10 @@ const coreEntryOnly = {
   regex: '(^|/)core/(?!index(\\.[jt]sx?)?$)',
   message: 'Import the core only through core/index.',
 };
+const coreEntryOrTestSupport = {
+  regex: '(^|/)core/(?!(index(\\.[jt]sx?)?|application/testFakes|parsers/testSupport)$)',
+  message: 'Tests import the core only through core/index or its test support modules.',
+};
 
 export default defineConfig(
   globalIgnores(['dist/', 'coverage/', '.tools/', '.superpowers/']),
@@ -67,5 +71,9 @@ export default defineConfig(
   {
     files: ['src/react/**'],
     rules: restrictImports(coreEntryOnly),
+  },
+  {
+    files: ['src/react/**/*.test.{ts,tsx}'],
+    rules: restrictImports(coreEntryOrTestSupport),
   },
 );
