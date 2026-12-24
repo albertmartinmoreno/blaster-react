@@ -41,4 +41,14 @@ describe('exportView', () => {
     await expect(result).rejects.toBeInstanceOf(ExportError);
     await expect(result).rejects.toMatchObject({ cause });
   });
+
+  it.each(['rendering', 'saving'])('rethrows an ExportError from %s unchanged', async (step) => {
+    const error = new ExportError('blocked');
+    const imageExporter = fakeImageExporter<typeof el>(step === 'rendering' ? { error } : {});
+    const fileSaver = recordingFileSaver(step === 'saving' ? error : undefined);
+
+    const result = exportView(el, { name: 'a', format: 'png' }, { imageExporter, fileSaver });
+
+    await expect(result).rejects.toBe(error);
+  });
 });

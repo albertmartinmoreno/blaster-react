@@ -7,7 +7,7 @@ import type { FileSaver } from './ports';
 const HEADER = ['Description', 'Max score', 'Total score', 'Query cover', 'E value', 'Identities'];
 
 /** Spreadsheets run a cell that starts like this as a formula. */
-const FORMULA_START = /^[=+\-@\t\r]/;
+const FORMULA_START = /^[=+\-@\t\r\n]/;
 const NEEDS_QUOTES = /[",\r\n]|^\s|\s$/;
 
 const csvField = (value: string) =>
@@ -41,6 +41,7 @@ export async function exportTableCsv(query: Query, deps: { fileSaver: FileSaver 
       data,
     });
   } catch (error) {
+    if (error instanceof ExportError) throw error;
     throw new ExportError('Could not export the table', { cause: error });
   }
 }

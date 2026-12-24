@@ -12,6 +12,7 @@ export async function exportView<T>(
     const data = await deps.imageExporter.render(target, format);
     await deps.fileSaver.save({ name: `${name}.${format}`, mimeType: `image/${format}`, data });
   } catch (error) {
+    if (error instanceof ExportError) throw error;
     throw new ExportError('Could not export the view', { cause: error });
   }
 }

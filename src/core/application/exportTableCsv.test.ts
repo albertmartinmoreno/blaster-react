@@ -67,6 +67,7 @@ describe('buildTableCsv', () => {
     ['@SUM(A1)', "'@SUM(A1)"],
     ['\tcmd', "'\tcmd"],
     ['\rcmd', '"\'\rcmd"'],
+    ['\n=cmd', '"\'\n=cmd"'],
     ['=HYPERLINK("x","y")', '"\'=HYPERLINK(""x"",""y"")"'],
     ['a=b', 'a=b'],
   ])('guards the description %j against formula injection', (description, written) => {
@@ -95,5 +96,12 @@ describe('exportTableCsv', () => {
 
     await expect(result).rejects.toBeInstanceOf(ExportError);
     await expect(result).rejects.toMatchObject({ cause });
+  });
+
+  it('rethrows an ExportError unchanged', async () => {
+    const error = new ExportError('blocked');
+    const result = exportTableCsv(query('first'), { fileSaver: recordingFileSaver(error) });
+
+    await expect(result).rejects.toBe(error);
   });
 });
