@@ -89,6 +89,12 @@ describe('viewReducer', () => {
     });
   });
 
+  it('reportCleared returns the same object when there is no report to clear', () => {
+    const cleared = reduce(busy(), { type: 'reportCleared' });
+    expect(viewReducer(cleared, { type: 'reportCleared' })).toBe(cleared);
+    expect(viewReducer(initialViewState, { type: 'reportCleared' })).toBe(initialViewState);
+  });
+
   it('querySelected resets the hit and HSP', () => {
     expect(reduce(busy(), { type: 'querySelected', index: 1 })).toEqual({
       ...busy(),

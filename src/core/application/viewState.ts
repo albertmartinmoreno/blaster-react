@@ -47,7 +47,8 @@ export function viewReducer(state: ViewState, action: ViewAction): ViewState {
     case 'reportLoaded':
       return { ...initialViewState, report: action.report, colorBy, palette };
     case 'reportCleared':
-      return { ...initialViewState, colorBy, palette };
+      // The same object when there is nothing to clear, so that it costs no render.
+      return state.report ? { ...initialViewState, colorBy, palette } : state;
     case 'querySelected':
       if (!state.report || !isIndexOf(state.report.queries, action.index)) return state;
       return { ...state, queryIndex: action.index, hitIndex: null, hspIndex: 0 };

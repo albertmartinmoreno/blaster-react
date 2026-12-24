@@ -218,7 +218,9 @@ describe('loading', () => {
     view.update({ source: deferredFile().file, services });
     seen = [];
     view.update({ source: 'one', services });
-    expect(seen[0]).toBe('loading:');
+    // Still loading, as it was: nothing is rendered again, least of all the report held before.
+    expect(seen.every((state) => state === 'loading:')).toBe(true);
+    expect(api.load.status).toBe('loading');
     await untilStatus('ready');
     expect(queryId()).toBe('one-1');
   });
