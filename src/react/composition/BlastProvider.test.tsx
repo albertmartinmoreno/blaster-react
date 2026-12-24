@@ -357,6 +357,57 @@ describe('selection', () => {
   });
 });
 
+describe('a consumer callback that throws', () => {
+  const thrown = new Error('from the host application');
+  const throwing = () =>
+    vi.fn(() => {
+      throw thrown;
+    });
+
+  beforeEach(() => {
+    consoleError.mockImplementation(() => {});
+  });
+
+  /** Asserts the single report, and clears it for the check after each test. */
+  function expectReported(callback: string) {
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith(expect.stringContaining(callback), thrown);
+    consoleError.mockClear();
+  }
+
+  it('is reported for onHitSelect, and the hit stays selected', async () => {
+    const onHitSelect = throwing();
+    renderProvider({ source: 'one', services: fakeServices(), onHitSelect });
+    await untilStatus('ready');
+    act(() => api.selection.selectHit(1));
+    expect(onHitSelect).toHaveBeenCalledOnce();
+    expect(api.selection.hit?.id).toBe('one-b');
+    expectReported('onHitSelect');
+  });
+
+  it('is reported for onError when a load fails', async () => {
+    const error = new BlastParseError('broken', 'text');
+    renderProvider({ source: 'one', services: failing(error), onError: throwing() });
+    await untilStatus('error');
+    await settle();
+    expect(api.load.error).toBe(error);
+    expectReported('onError');
+  });
+
+  it('is reported for onError when an export fails, which still resolves', async () => {
+    const error = new ExportError('no canvas');
+    const services = fakeServices();
+    vi.mocked(services.exportView).mockRejectedValueOnce(error);
+    renderProvider({ services, onError: throwing() });
+    await act(async () => {
+      await expect(
+        api.exports.exportImage(document.createElement('div'), 'view', 'png'),
+      ).resolves.toBeUndefined();
+    });
+    expect(api.exports).toMatchObject({ error, busy: false });
+    expectReported('onError');
+  });
+});
+
 describe('useExport', () => {
   const target = document.createElement('div');
 

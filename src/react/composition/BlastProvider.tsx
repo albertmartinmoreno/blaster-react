@@ -42,6 +42,18 @@ type Settled = {
 const isBlank = (source: BlastProviderProps['source']) =>
   source == null || (typeof source === 'string' && source.trim() === '');
 
+/**
+ * Runs a callback of the host application. What it throws is reported and goes no further, so that
+ * it cannot break a load, an export or the selection.
+ */
+function callConsumer(name: 'onHitSelect' | 'onError', call: () => void) {
+  try {
+    call();
+  } catch (error) {
+    console.error(`blaster-react: the ${name} callback threw`, error);
+  }
+}
+
 /** The inbound adapter: turns the `source` prop into a loaded report that the hooks expose. */
 export function BlastProvider({
   source,
@@ -73,13 +85,16 @@ export function BlastProvider({
         dispatch({ type: 'hitSelected', index });
         const query = selectQuery(viewRef.current);
         const hit = index === null ? undefined : query?.hits[index];
-        if (query && hit) callbacks.current.onHitSelect?.(hit, query);
+        if (query && hit) {
+          callConsumer('onHitSelect', () => callbacks.current.onHitSelect?.(hit, query));
+        }
       },
       pageHsp: (delta) => dispatch({ type: 'hspPaged', delta }),
       toggleColorBy: () => dispatch({ type: 'colorByToggled' }),
       togglePalette: () => dispatch({ type: 'paletteToggled' }),
     };
-    const notifyError = (error: BlastError) => callbacks.current.onError?.(error);
+    const notifyError = (error: BlastError) =>
+      callConsumer('onError', () => callbacks.current.onError?.(error));
     return { dispatch, actions, notifyError };
   });
 
