@@ -1,0 +1,131 @@
+BLASTX 2.17.0+
+
+
+Reference: Stephen F. Altschul, Thomas L. Madden, Alejandro A.
+Schaffer, Jinghui Zhang, Zheng Zhang, Webb Miller, and David J.
+Lipman (1997), "Gapped BLAST and PSI-BLAST: a new generation of
+protein database search programs", Nucleic Acids Res. 25:3389-3402.
+
+
+
+Database: blastx-basic
+           3 sequences; 524 total letters
+
+
+
+Query= xq_basic synthetic 650 nt query encoding a 200 aa protein in frame
+plus 2
+
+Length=650
+                                                                      Score     E
+Sequences producing significant alignments:                          (Bits)  Value
+
+xs_exact the encoded protein with a few substitutions                 403     9e-150
+xs_distant distant homolog with a deletion                            228     6e-81 
+xs_tail carboxy terminal half                                         154     2e-52 
+
+
+>xs_exact the encoded protein with a few substitutions
+Length=200
+
+ Score = 403 bits (1035),  Expect = 9e-150, Method: Compositional matrix adjust.
+ Identities = 192/200 (96%), Positives = 193/200 (97%), Gaps = 0/200 (0%)
+ Frame = +2
+
+Query  26   HMGKGTWVWGPPRHYWKLHSFCPVGKCVRIGPYCWATVFSPPIPERPLLVLQAMYASQTS  205
+            HMGKGTWVWGPPRHYWKLH FCPVG CVRIGPY WATVFSPPIPERPLLV QAMYASQTS
+Sbjct  1    HMGKGTWVWGPPRHYWKLHEFCPVGHCVRIGPYQWATVFSPPIPERPLLVPQAMYASQTS  60
+
+Query  206  AHELREAIQQMIWVNVDYSCDTYRYCMTFAKMNITGNNDGDEECNVTCDPLWILHVNTFA  385
+            AHELREAIQQMIWVNVDYSCDTYR CMTFAKMNITGNND DEECNV CDPLWILHVNTFA
+Sbjct  61   AHELREAIQQMIWVNVDYSCDTYRSCMTFAKMNITGNNDRDEECNVWCDPLWILHVNTFA  120
+
+Query  386  LHMTEYRVDIPEFFEHIWDSCVYLHKVVGRRSEFDITVLSGWMFSFCFTQYHFWKYTPCW  565
+            +HMTEYRVDIPEFFEHIWDSCVYLHKVVGRRSEFDITVLSGWMFSFCFTQYHFWKYTPCW
+Sbjct  121  MHMTEYRVDIPEFFEHIWDSCVYLHKVVGRRSEFDITVLSGWMFSFCFTQYHFWKYTPCW  180
+
+Query  566  KYYQFFCGVHITCDYIHSPK  625
+            KYYQFFCGVHITCDYIHSPK
+Sbjct  181  KYYQFFCGVHITCDYIHSPK  200
+
+
+>xs_distant distant homolog with a deletion
+Length=194
+
+ Score = 228 bits (582),  Expect = 6e-81, Method: Compositional matrix adjust.
+ Identities = 121/199 (61%), Positives = 133/199 (67%), Gaps = 6/199 (3%)
+ Frame = +2
+
+Query  26   HMGKGTWVWGPPRHYWKLHSFCPVGKCVRIGPYCWATVFSPPIPERPLLVLQAMYASQTS  205
+            H   GT+VW P RHY  LHSF P GKC+RIGP CW TVFS PIPERPL   Q +Y+ QTS
+Sbjct  1    HREMGTFVWAPIRHYLYLHSFGPAGKCIRIGPICWKTVFSGPIPERPLEPCQIIYSHQTS  60
+
+Query  206  AHELREAIQQMIWVNVDYSCDTYRYCMTFAKMNITGNNDGDEECNVTCDPLWILHVNTFA  385
+            A EL+E  QQM WV  D+  D + YC TF  MNITGN DG      T DP WI HVNT  
+Sbjct  61   AEELKELRQQMWWVLDDHVEDPHGYCDTFLLMNITGNRDG------THDPQWIAHVNTAN  114
+
+Query  386  LHMTEYRVDIPEFFEHIWDSCVYLHKVVGRRSEFDITVLSGWMFSFCFTQYHFWKYTPCW  565
+            L+MTE RV+I EFFEH   SC  LH+ V RR EFD TVLSG+M SF    Y+ WK  PCW
+Sbjct  115  LNMTEMRVEIAEFFEHTIVSCYILHRKVKRRKEFDATVLSGFMRSFLMLCYNDWKNQPCW  174
+
+Query  566  KYYQFFCGVHITCDYIHSP  622
+            KYY FFCG HIT D  HSP
+Sbjct  175  KYYTFFCGYHITFDVHHSP  193
+
+
+ Score = 18.5 bits (36),  Expect = 0.23, Method: Compositional matrix adjust.
+ Identities = 12/35 (34%), Positives = 16/35 (46%), Gaps = 0/35 (0%)
+ Frame = -3
+
+Query  528  KQKENIQPDRTVISNSERRPTTLCR*TQESQMCSK  424
+            K K   + D TV+S   R    LC    ++Q C K
+Sbjct  141  KVKRRKEFDATVLSGFMRSFLMLCYNDWKNQPCWK  175
+
+
+ Score = 16.9 bits (32),  Expect = 0.66, Method: Compositional matrix adjust.
+ Identities = 8/22 (36%), Positives = 9/22 (41%), Gaps = 0/22 (0%)
+ Frame = -2
+
+Query  358  QRIAGNVAFFITIVVTGDVHFS  293
+            Q       FF    +T DVH S
+Sbjct  171  QPCWKYYTFFCGYHITFDVHHS  192
+
+
+>xs_tail carboxy terminal half
+Length=130
+
+ Score = 154 bits (388),  Expect = 2e-52, Method: Compositional matrix adjust.
+ Identities = 75/89 (84%), Positives = 77/89 (87%), Gaps = 0/89 (0%)
+ Frame = +2
+
+Query  353  PLWILHVNTFALHMTEYRVDIPEFFEHIWDSCVYLHKVVGRRSEFDITVLSGWMFSFCFT  532
+            PLWILHVNTFA+HM EYRVDIPEFF HI D CVY HKVV RRSEFDIT LSGW FSFCFT
+Sbjct  40   PLWILHVNTFAMHMGEYRVDIPEFFRHIVDMCVYPHKVVRRRSEFDITWLSGWCFSFCFT  99
+
+Query  533  QYHFWKYTPCWKYYQFFCGVHITCDYIHS  619
+              HFWKYTP W+YY FFCGVHITCDYIHS
+Sbjct  100  HTHFWKYTPSWEYYDFFCGVHITCDYIHS  128
+
+
+
+Lambda      K        H        a         alpha
+   0.318    0.134    0.401    0.792     4.96 
+
+Gapped
+Lambda      K        H        a         alpha    sigma
+   0.267   0.0410    0.140     1.90     42.6     43.6 
+
+Effective search space used: 83727
+
+
+  Database: blastx-basic
+    Posted date:  Dec 24, 2026  12:26 PM
+  Number of letters in database: 524
+  Number of sequences in database:  3
+
+
+
+Matrix: BLOSUM62
+Gap Penalties: Existence: 11, Extension: 1
+Neighboring words threshold: 12
+Window for multiple hits: 40

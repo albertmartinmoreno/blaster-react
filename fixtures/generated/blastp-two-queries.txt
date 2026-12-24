@@ -1,0 +1,224 @@
+BLASTP 2.17.0+
+
+
+Reference: Stephen F. Altschul, Thomas L. Madden, Alejandro A.
+Schaffer, Jinghui Zhang, Zheng Zhang, Webb Miller, and David J.
+Lipman (1997), "Gapped BLAST and PSI-BLAST: a new generation of
+protein database search programs", Nucleic Acids Res. 25:3389-3402.
+
+
+Reference for composition-based statistics: Alejandro A. Schaffer,
+L. Aravind, Thomas L. Madden, Sergei Shavirin, John L. Spouge, Yuri
+I. Wolf, Eugene V. Koonin, and Stephen F. Altschul (2001),
+"Improving the accuracy of PSI-BLAST protein database searches with
+composition-based statistics and other refinements", Nucleic Acids
+Res. 29:2994-3005.
+
+
+
+Database: blastp-two-queries
+           5 sequences; 952 total letters
+
+
+
+Query= pq_first synthetic 180 aa query
+
+Length=180
+                                                                      Score     E
+Sequences producing significant alignments:                          (Bits)  Value
+
+tq_a homolog of the first query                                       345     9e-128
+tq_b distant homolog of the first query                               135     5e-45 
+tq_e fusion of pieces of both queries                                 127     2e-41 
+
+
+>tq_a homolog of the first query
+Length=180
+
+ Score = 345 bits (886),  Expect = 9e-128, Method: Compositional matrix adjust.
+ Identities = 166/180 (92%), Positives = 168/180 (93%), Gaps = 0/180 (0%)
+
+Query  1    ECFYFCYHKCGGEVGDASADLGANQLDDDHRDWNVYEPQDFNTHHWVGGGCYTFHGSSNI  60
+            E FYFCYHKCGGEVGDASADLGANQLDDD RDWNVYEPQDFNTHHWVGGGCYTF GSSNI
+Sbjct  1    EDFYFCYHKCGGEVGDASADLGANQLDDDSRDWNVYEPQDFNTHHWVGGGCYTFGGSSNI  60
+
+Query  61   PCCYPPNMRSDQTVRTTDYFVNYVGAQNTSQLGGAIWQNMDEYMLATQIPEHIKTWQKWA  120
+            PCCYPPNMRSDQT RTTDYFV YVGA+NTSQLGGAIWQNM+EYMLA QIPEHIKTWQKWA
+Sbjct  61   PCCYPPNMRSDQTHRTTDYFVYYVGARNTSQLGGAIWQNMEEYMLADQIPEHIKTWQKWA  120
+
+Query  121  VQPHKTQVMTNKTNVWLGEESHMHFASKRGNVEEVWVHVGRAFLCLGECRVFKNFNHMSM  180
+            VQ  KTQVMTNKTNVWLGEESHMH ASKRGNVEEVWVH GRAFLCLGE RV KNFNHMSM
+Sbjct  121  VQATKTQVMTNKTNVWLGEESHMHKASKRGNVEEVWVHHGRAFLCLGEVRVCKNFNHMSM  180
+
+
+>tq_b distant homolog of the first query
+Length=176
+
+ Score = 135 bits (341),  Expect = 5e-45, Method: Compositional matrix adjust.
+ Identities = 85/178 (48%), Positives = 95/178 (53%), Gaps = 4/178 (2%)
+
+Query  3    FYFCYHKCGGEVGDASADLGANQLDDDHRDWNVYEPQDFNTHHWVGGGCYTFHGSSNIPC  62
+            FY  Y  C GEVGDASADL    +D D  D      QD +    V  GCY+F GSS IPC
+Sbjct  3    FYDMYIYCLGEVGDASADLCHLDMDADFTDMYRARYQDNSRQPAVLQGCYSFCGSSQIPC  62
+
+Query  63   CYPPNMRSDQTVRTTDYFVNYVGAQNTSQLGGAIWQNMDEYMLATQIPEHIKTWQKWAVQ  122
+            CYP     +Q++  T YFV    AQ TS    A WQNMDE  L  Q P  IKTW K  +Q
+Sbjct  63   CYPDWDAKEQSLTCTTYFVTPCCAQVTS----AWWQNMDECQLGDQSPHSIKTWTKNQMQ  118
+
+Query  123  PHKTQVMTNKTNVWLGEESHMHFASKRGNVEEVWVHVGRAFLCLGECRVFKNFNHMSM  180
+             H T     K NVW+ E  HMH A K G  E V V V  +F C+ ECR   N NH SM
+Sbjct  119  KHCTMNFFEKRNVWMVEAYHMHVAIKCGKFERVSVAVWPSFFCVHECRHQHNGNHFSM  176
+
+
+>tq_e fusion of pieces of both queries
+Length=213
+
+ Score = 127 bits (320),  Expect = 2e-41, Method: Compositional matrix adjust.
+ Identities = 62/92 (67%), Positives = 66/92 (72%), Gaps = 0/92 (0%)
+
+Query  1   ECFYFCYHKCGGEVGDASADLGANQLDDDHRDWNVYEPQDFNTHHWVGGGCYTFHGSSNI  60
+           ECFYFCYHKCGGEVGD  ADL ANQLDDD  DWNV EPQDF  H WVGGG Y FH SSN 
+Sbjct  1   ECFYFCYHKCGGEVGDHDADLIANQLDDDSIDWNVAEPQDFVFHQWVGGGSYMFHKSSNP  60
+
+Query  61  PCCYPPNMRSDQTVRTTDYFVNYVGAQNTSQL  92
+           PCC PP   S QTVRT DYF+ Y    +  ++
+Sbjct  61  PCCDPPQDVSIQTVRTMDYFIWYQADHDCHRI  92
+
+
+
+Lambda      K        H        a         alpha
+   0.321    0.135    0.470    0.792     4.96 
+
+Gapped
+Lambda      K        H        a         alpha    sigma
+   0.267   0.0410    0.140     1.90     42.6     43.6 
+
+Effective search space used: 120300
+
+
+Query= pq_second synthetic 233 aa query
+
+Length=233
+                                                                      Score     E
+Sequences producing significant alignments:                          (Bits)  Value
+
+tq_c homolog of the second query                                      357     6e-130
+tq_e fusion of pieces of both queries                                 176     1e-59 
+tq_d fragment of the second query                                     131     2e-43 
+tq_a homolog of the first query                                       15.0    5.8   
+tq_b distant homolog of the first query                               14.2    9.0   
+
+
+>tq_c homolog of the second query
+Length=283
+
+ Score = 357 bits (916),  Expect = 6e-130, Method: Compositional matrix adjust.
+ Identities = 182/233 (78%), Positives = 189/233 (81%), Gaps = 0/233 (0%)
+
+Query  1    WIPHPNPSNNPWVMPVGRNDVMERSICCFKDESLYIPLDFWMHDNGEHDIECELSWTRPQ  60
+            +IP PNPS+NPWVMPVGRNDVMERSIC F DESLYI LDF MHDN EHDI  E SWTR Q
+Sbjct  26   YIPQPNPSDNPWVMPVGRNDVMERSICWFLDESLYIILDFLMHDNYEHDITGECSWTREQ  85
+
+Query  61   WHNPRICTLWIQKEGVPYEDGRIMNSAYDRMVQNPAWLALLLIEQSHNHRTDDDKHNQLT  120
+            W N R+CTL IQKEGV YEDGRI NSAYD MVQNPAWL L LI   HN RTDDD  NQLT
+Sbjct  86   WRNFRVCTLIIQKEGVCYEDGRIQNSAYDAMVQNPAWLYLRLIGNKHNLRTDDDCMNQLT  145
+
+Query  121  QNKGELDRAVQTFMIRRLERCYHYHDCNFFCNNFDDILRCGCTEHRTLCDKMMVWTRECM  180
+            Q KG LDR VQ FMIRRL RCYHYHDCNFFCNNF +ILR GCTEHRTLCD MMVWT +CM
+Sbjct  146  QFKGYLDRHVQDFMIRRLLRCYHYHDCNFFCNNFLEILRHGCTEHRTLCDHMMVWTYDCM  205
+
+Query  181  REFHTNYIASTERDSCVWFVVMIPVYEEGAAAPNNKTVFYQAIQWFFYYSLLT  233
+            R F TNYIASTE +S VWF VMIP+ EEGAA PNNKT FYQA QWFFY SL T
+Sbjct  206  RWFITNYIASTEENSMVWFCVMIPMEEEGAATPNNKTWFYQARQWFFYISLET  258
+
+
+ Score = 15.4 bits (28),  Expect = 4.5, Method: Compositional matrix adjust.
+ Identities = 4/7 (57%), Positives = 5/7 (71%), Gaps = 0/7 (0%)
+
+Query  10   NPWVMPV  16
+            N W MP+
+Sbjct  261  NKWYMPI  267
+
+
+>tq_e fusion of pieces of both queries
+Length=213
+
+ Score = 176 bits (447),  Expect = 1e-59, Method: Compositional matrix adjust.
+ Identities = 83/92 (90%), Positives = 84/92 (91%), Gaps = 0/92 (0%)
+
+Query  141  CYHYHDCNFFCNNFDDILRCGCTEHRTLCDKMMVWTRECMREFHTNYIASTERDSCVWFV  200
+            C HYHDCNFFCNNFDD+LRCGCTEHRTLCDKMMVWT EC RE HTNYIASTERD CVWFV
+Sbjct  121  CLHYHDCNFFCNNFDDLLRCGCTEHRTLCDKMMVWTCECAREHHTNYIASTERDECVWFV  180
+
+Query  201  VMIPVYEEGAAAPNNKTVFYQAIQWFFYYSLL  232
+            VMIPVYEEGAAAPNNKTVFY AIQW FYY LL
+Sbjct  181  VMIPVYEEGAAAPNNKTVFYTAIQWPFYYDLL  212
+
+
+ Score = 14.6 bits (26),  Expect = 7.3, Method: Compositional matrix adjust.
+ Identities = 5/12 (42%), Positives = 6/12 (50%), Gaps = 0/12 (0%)
+
+Query  145  HDCNFFCNNFDD  156
+            HD +   N  DD
+Sbjct  17   HDADLIANQLDD  28
+
+
+>tq_d fragment of the second query
+Length=100
+
+ Score = 131 bits (329),  Expect = 2e-43, Method: Compositional matrix adjust.
+ Identities = 70/100 (70%), Positives = 74/100 (74%), Gaps = 0/100 (0%)
+
+Query  61   WHNPRICTLWIQKEGVPYEDGRIMNSAYDRMVQNPAWLALLLIEQSHNHRTDDDKHNQLT  120
+            WHN R CTLWI ++ V   DG IM SAYDRMVQN AWLALLLI QSHNHR DDDK+NQLT
+Sbjct  1    WHNKRECTLWIFRDWVWAIDGLIMVSAYDRMVQNCAWLALLLITQSHNHRHDDDKYNQLT  60
+
+Query  121  QNKGELDRAVQTFMIRRLERCYHYHDCNFFCNNFDDILRC  160
+            QNK E  RAV T MIRRL R Y YHD   FCN F D +RC
+Sbjct  61   QNKDEQSRAVYTQMIRRLWRFYVYHDVYHFCNMFVDHMRC  100
+
+
+>tq_a homolog of the first query
+Length=180
+
+ Score = 15.0 bits (27),  Expect = 5.8, Method: Compositional matrix adjust.
+ Identities = 5/10 (50%), Positives = 7/10 (70%), Gaps = 0/10 (0%)
+
+Query  102  LIEQSHNHRT  111
+            L E+SH H+ 
+Sbjct  137  LGEESHMHKA  146
+
+
+>tq_b distant homolog of the first query
+Length=176
+
+ Score = 14.2 bits (25),  Expect = 9.0, Method: Compositional matrix adjust.
+ Identities = 5/13 (38%), Positives = 7/13 (54%), Gaps = 0/13 (0%)
+
+Query  138  LERCYHYHDCNFF  150
+            +  C H H+ N F
+Sbjct  162  VHECRHQHNGNHF  174
+
+
+
+Lambda      K        H        a         alpha
+   0.325    0.138    0.489    0.792     4.96 
+
+Gapped
+Lambda      K        H        a         alpha    sigma
+   0.267   0.0410    0.140     1.90     42.6     43.6 
+
+Effective search space used: 159192
+
+
+  Database: blastp-two-queries
+    Posted date:  Dec 24, 2026  12:26 PM
+  Number of letters in database: 952
+  Number of sequences in database:  5
+
+
+
+Matrix: BLOSUM62
+Gap Penalties: Existence: 11, Extension: 1
+Neighboring words threshold: 11
+Window for multiple hits: 40

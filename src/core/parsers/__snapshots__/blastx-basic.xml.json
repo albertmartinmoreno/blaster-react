@@ -1,0 +1,107 @@
+{
+  "queries": [
+    {
+      "id": "xq_basic",
+      "description": "xq_basic synthetic 650 nt query encoding a 200 aa protein in frame plus 2",
+      "length": 650,
+      "hits": [
+        {
+          "id": "xs_exact",
+          "description": "xs_exact the encoded protein with a few substitutions",
+          "length": 200,
+          "hsps": [
+            {
+              "score": 403.29,
+              "eValue": 8.76933e-150,
+              "identities": 192,
+              "positives": 193,
+              "gaps": 0,
+              "alignLength": 200,
+              "queryStart": 26,
+              "queryEnd": 625,
+              "subjectStart": 1,
+              "subjectEnd": 200,
+              "querySeq": "HMGKGTWVWGPPRHYWKLHSFCPVGKCVRIGPYCWATVFSPPIPERPLLVLQAMYASQTSAHELREAIQQMIWVNVDYSCDTYRYCMTFAKMNITGNNDGDEECNVTCDPLWILHVNTFALHMTEYRVDIPEFFEHIWDSCVYLHKVVGRRSEFDITVLSGWMFSFCFTQYHFWKYTPCWKYYQFFCGVHITCDYIHSPK",
+              "midline": "HMGKGTWVWGPPRHYWKLH FCPVG CVRIGPY WATVFSPPIPERPLLV QAMYASQTSAHELREAIQQMIWVNVDYSCDTYR CMTFAKMNITGNND DEECNV CDPLWILHVNTFA+HMTEYRVDIPEFFEHIWDSCVYLHKVVGRRSEFDITVLSGWMFSFCFTQYHFWKYTPCWKYYQFFCGVHITCDYIHSPK",
+              "subjectSeq": "HMGKGTWVWGPPRHYWKLHEFCPVGHCVRIGPYQWATVFSPPIPERPLLVPQAMYASQTSAHELREAIQQMIWVNVDYSCDTYRSCMTFAKMNITGNNDRDEECNVWCDPLWILHVNTFAMHMTEYRVDIPEFFEHIWDSCVYLHKVVGRRSEFDITVLSGWMFSFCFTQYHFWKYTPCWKYYQFFCGVHITCDYIHSPK"
+            }
+          ]
+        },
+        {
+          "id": "xs_distant",
+          "description": "xs_distant distant homolog with a deletion",
+          "length": 194,
+          "hsps": [
+            {
+              "score": 228.794,
+              "eValue": 5.91085e-81,
+              "identities": 121,
+              "positives": 133,
+              "gaps": 6,
+              "alignLength": 199,
+              "queryStart": 26,
+              "queryEnd": 622,
+              "subjectStart": 1,
+              "subjectEnd": 193,
+              "querySeq": "HMGKGTWVWGPPRHYWKLHSFCPVGKCVRIGPYCWATVFSPPIPERPLLVLQAMYASQTSAHELREAIQQMIWVNVDYSCDTYRYCMTFAKMNITGNNDGDEECNVTCDPLWILHVNTFALHMTEYRVDIPEFFEHIWDSCVYLHKVVGRRSEFDITVLSGWMFSFCFTQYHFWKYTPCWKYYQFFCGVHITCDYIHSP",
+              "midline": "H   GT+VW P RHY  LHSF P GKC+RIGP CW TVFS PIPERPL   Q +Y+ QTSA EL+E  QQM WV  D+  D + YC TF  MNITGN DG      T DP WI HVNT  L+MTE RV+I EFFEH   SC  LH+ V RR EFD TVLSG+M SF    Y+ WK  PCWKYY FFCG HIT D  HSP",
+              "subjectSeq": "HREMGTFVWAPIRHYLYLHSFGPAGKCIRIGPICWKTVFSGPIPERPLEPCQIIYSHQTSAEELKELRQQMWWVLDDHVEDPHGYCDTFLLMNITGNRDG------THDPQWIAHVNTANLNMTEMRVEIAEFFEHTIVSCYILHRKVKRRKEFDATVLSGFMRSFLMLCYNDWKNQPCWKYYTFFCGYHITFDVHHSP"
+            },
+            {
+              "score": 18.4754,
+              "eValue": 0.227683,
+              "identities": 12,
+              "positives": 16,
+              "gaps": 0,
+              "alignLength": 35,
+              "queryStart": 528,
+              "queryEnd": 424,
+              "subjectStart": 141,
+              "subjectEnd": 175,
+              "querySeq": "KQKENIQPDRTVISNSERRPTTLCR*TQESQMCSK",
+              "midline": "K K   + D TV+S   R    LC    ++Q C K",
+              "subjectSeq": "KVKRRKEFDATVLSGFMRSFLMLCYNDWKNQPCWK"
+            },
+            {
+              "score": 16.9346,
+              "eValue": 0.664149,
+              "identities": 8,
+              "positives": 9,
+              "gaps": 0,
+              "alignLength": 22,
+              "queryStart": 358,
+              "queryEnd": 293,
+              "subjectStart": 171,
+              "subjectEnd": 192,
+              "querySeq": "QRIAGNVAFFITIVVTGDVHFS",
+              "midline": "Q       FF    +T DVH S",
+              "subjectSeq": "QPCWKYYTFFCGYHITFDVHHS"
+            }
+          ]
+        },
+        {
+          "id": "xs_tail",
+          "description": "xs_tail carboxy terminal half",
+          "length": 130,
+          "hsps": [
+            {
+              "score": 154.066,
+              "eValue": 2.41446e-52,
+              "identities": 75,
+              "positives": 77,
+              "gaps": 0,
+              "alignLength": 89,
+              "queryStart": 353,
+              "queryEnd": 619,
+              "subjectStart": 40,
+              "subjectEnd": 128,
+              "querySeq": "PLWILHVNTFALHMTEYRVDIPEFFEHIWDSCVYLHKVVGRRSEFDITVLSGWMFSFCFTQYHFWKYTPCWKYYQFFCGVHITCDYIHS",
+              "midline": "PLWILHVNTFA+HM EYRVDIPEFF HI D CVY HKVV RRSEFDIT LSGW FSFCFT  HFWKYTP W+YY FFCGVHITCDYIHS",
+              "subjectSeq": "PLWILHVNTFAMHMGEYRVDIPEFFRHIVDMCVYPHKVVRRRSEFDITWLSGWCFSFCFTHTHFWKYTPSWEYYDFFCGVHITCDYIHS"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "queries": [
+    {
+      "length": 600,
+      "rows": [
+        {
+          "description": "ns_full full length variant with substitutions and indels",
+          "maxScore": "778",
+          "totalScore": "778.0",
+          "queryCover": "100%",
+          "eValue": "0.0",
+          "identities": "90%"
+        },
+        {
+          "description": "ns_split two query segments separated by an unrelated spacer",
+          "maxScore": "385",
+          "totalScore": "759.0",
+          "queryCover": "81%",
+          "eValue": "1e-110",
+          "identities": "93%"
+        },
+        {
+          "description": "ns_repeat two copies of an overlapping query region",
+          "maxScore": "326",
+          "totalScore": "611.0",
+          "queryCover": "53%",
+          "eValue": "9e-93",
+          "identities": "96%"
+        },
+        {
+          "description": "ns_partial short central fragment",
+          "maxScore": "148",
+          "totalScore": "148.0",
+          "queryCover": "13%",
+          "eValue": "2e-39",
+          "identities": "100%"
+        }
+      ]
+    }
+  ]
+}

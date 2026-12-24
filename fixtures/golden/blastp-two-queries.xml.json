@@ -1,0 +1,78 @@
+{
+  "queries": [
+    {
+      "length": 180,
+      "rows": [
+        {
+          "description": "tq_a homolog of the first query",
+          "maxScore": "345.895",
+          "totalScore": "345.9",
+          "queryCover": "100%",
+          "eValue": "9.03127e-128",
+          "identities": "92%"
+        },
+        {
+          "description": "tq_b distant homolog of the first query",
+          "maxScore": "135.961",
+          "totalScore": "136.0",
+          "queryCover": "98%",
+          "eValue": "5.2723e-45",
+          "identities": "48%"
+        },
+        {
+          "description": "tq_e fusion of pieces of both queries",
+          "maxScore": "127.872",
+          "totalScore": "127.9",
+          "queryCover": "51%",
+          "eValue": "2.17355e-41",
+          "identities": "67%"
+        }
+      ]
+    },
+    {
+      "length": 233,
+      "rows": [
+        {
+          "description": "tq_c homolog of the second query",
+          "maxScore": "357.451",
+          "totalScore": "372.8",
+          "queryCover": "100%",
+          "eValue": "5.56394e-130",
+          "identities": "78%"
+        },
+        {
+          "description": "tq_e fusion of pieces of both queries",
+          "maxScore": "176.792",
+          "totalScore": "191.4",
+          "queryCover": "39%",
+          "eValue": "1.09817e-59",
+          "identities": "90%"
+        },
+        {
+          "description": "tq_d fragment of the second query",
+          "maxScore": "131.339",
+          "totalScore": "131.3",
+          "queryCover": "42%",
+          "eValue": "2.00461e-43",
+          "identities": "70%"
+        },
+        {
+          "description": "tq_a homolog of the first query",
+          "maxScore": "15.0086",
+          "totalScore": "15.0",
+          "queryCover": "4%",
+          "eValue": "5.84082",
+          "identities": "50%"
+        },
+        {
+          "description": "tq_b distant homolog of the first query",
+          "maxScore": "14.2382",
+          "totalScore": "14.2",
+          "queryCover": "5%",
+          "eValue": "8.97039",
+          "identities": "38%"
+        }
+      ]
+    }
+  ]
+}

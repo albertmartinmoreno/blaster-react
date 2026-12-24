@@ -1,0 +1,125 @@
+BLASTN 2.17.0+
+
+
+Reference: Zheng Zhang, Scott Schwartz, Lukas Wagner, and Webb
+Miller (2000), "A greedy algorithm for aligning DNA sequences", J
+Comput Biol 2000; 7(1-2):203-14.
+
+
+
+Database: blastn-reverse-strand
+           3 sequences; 1,328 total letters
+
+
+
+Query= nq_rev synthetic 450 nt query
+
+Length=450
+                                                                      Score     E
+Sequences producing significant alignments:                          (Bits)  Value
+
+rs_revcomp reverse complement of the whole query with substitutions   702     0.0  
+rs_mixed one forward segment and one reverse complemented segment     326     4e-93
+
+
+>rs_revcomp reverse complement of the whole query with substitutions
+Length=548
+
+ Score = 702 bits (380),  Expect = 0.0
+ Identities = 427/450 (95%), Gaps = 2/450 (0%)
+ Strand=Plus/Minus
+
+Query  1    TGACCTTAATCGACCATAAGGGCGACGAAAGGCTTAAACCGCTCCTCAAAGGCGACAGCC  60
+            |||||||||||||| ||||||||| || |||  ||||||||||||| |||||||||| ||
+Sbjct  498  TGACCTTAATCGACAATAAGGGCGCCGCAAGCATTAAACCGCTCCTGAAAGGCGACATCC  439
+
+Query  61   ATCGGCCGGATAAACAACCTCAACCCGTCTCGGGAACTAGATCGAGCTCGCGGTGATGGG  120
+            ||||||||||||||| ||||||||||||||||||||||||||||||||||||||||||||
+Sbjct  438  ATCGGCCGGATAAACCACCTCAACCCGTCTCGGGAACTAGATCGAGCTCGCGGTGATGGG  379
+
+Query  121  ATCATATTTCCTTTCCGTGAAGCCCTACCTTGTTCTCACGTACTATTCTTTATAGCGTGT  180
+            ||| ||||||||||||||| ||||||||||||||||||||||||||||||||| ||||||
+Sbjct  378  ATCCTATTTCCTTTCCGTGCAGCCCTACCTTGTTCTCACGTACTATTCTTTATGGCGTGT  319
+
+Query  181  CATATAAGGCCCAGTGATGGGGCGAATAATAGACCTCAAAGGCTTATCAGATTCGAAGGT  240
+            ||||||||||||||||||||  |||||||||| ||||||||||||||||| |||||||||
+Sbjct  318  CATATAAGGCCCAGTGATGG--CGAATAATAGTCCTCAAAGGCTTATCAGCTTCGAAGGT  261
+
+Query  241  GGGAAGAAACAGTCTTAATTCGGCCCTTGCGTAGGGTACATGGTGGACTGACACCGACGC  300
+            ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+Sbjct  260  GGGAAGAAACAGTCTTAATTCGGCCCTTGCGTAGGGTACATGGTGGACTGACACCGACGC  201
+
+Query  301  CTCATAATTACCTATAGGCCAGACCTGGGCTGGGTGTGTTTGGGTCAAAAGCCATAGTAT  360
+            |||||||||||||||||||| ||||||||| |||||| |||| ||| |||||||||||||
+Sbjct  200  CTCATAATTACCTATAGGCCGGACCTGGGCGGGGTGTTTTTGCGTCGAAAGCCATAGTAT  141
+
+Query  361  CGGCCGTGTTTTTGGTGAGCAATCGGACTTATCTGGCGATCATACAGTCTTGCATTAACA  420
+            ||||||||| || |||||||||||||||||||||||||||||||||||||| ||||||||
+Sbjct  140  CGGCCGTGTATTCGGTGAGCAATCGGACTTATCTGGCGATCATACAGTCTTTCATTAACA  81
+
+Query  421  GGTCAGCGAAATTCTAATTTTAGAATCCCA  450
+            ||||||||||||||||||||||||||||||
+Sbjct  80   GGTCAGCGAAATTCTAATTTTAGAATCCCA  51
+
+
+>rs_mixed one forward segment and one reverse complemented segment
+Length=580
+
+ Score = 326 bits (176),  Expect = 4e-93
+ Identities = 192/200 (96%), Gaps = 0/200 (0%)
+ Strand=Plus/Minus
+
+Query  251  AGTCTTAATTCGGCCCTTGCGTAGGGTACATGGTGGACTGACACCGACGCCTCATAATTA  310
+            |||||||||||||||||||||||| ||| |||||||||||||||||||||||||||| ||
+Sbjct  580  AGTCTTAATTCGGCCCTTGCGTAGTGTAGATGGTGGACTGACACCGACGCCTCATAAGTA  521
+
+Query  311  CCTATAGGCCAGACCTGGGCTGGGTGTGTTTGGGTCAAAAGCCATAGTATCGGCCGTGTT  370
+            |||||||||||||||||||||||||||| |||||||||||||||||| ||||||| ||||
+Sbjct  520  CCTATAGGCCAGACCTGGGCTGGGTGTGCTTGGGTCAAAAGCCATAGGATCGGCCATGTT  461
+
+Query  371  TTTGGTGAGCAATCGGACTTATCTGGCGATCATACAGTCTTGCATTAACAGGTCAGCGAA  430
+            ||||||||||||||||||||||||| ||||||||||||||||||||||||||||||||||
+Sbjct  460  TTTGGTGAGCAATCGGACTTATCTGTCGATCATACAGTCTTGCATTAACAGGTCAGCGAA  401
+
+Query  431  ATTCTAATTTTAGAATCCCA  450
+            ||||||||| ||||||||||
+Sbjct  400  ATTCTAATTATAGAATCCCA  381
+
+
+ Score = 283 bits (153),  Expect = 2e-80
+ Identities = 171/180 (95%), Gaps = 0/180 (0%)
+ Strand=Plus/Plus
+
+Query  1    TGACCTTAATCGACCATAAGGGCGACGAAAGGCTTAAACCGCTCCTCAAAGGCGACAGCC  60
+            ||||||||||||||||||||||||||||||||||||||||||| |||| ||||||||| |
+Sbjct  1    TGACCTTAATCGACCATAAGGGCGACGAAAGGCTTAAACCGCTACTCACAGGCGACAGGC  60
+
+Query  61   ATCGGCCGGATAAACAACCTCAACCCGTCTCGGGAACTAGATCGAGCTCGCGGTGATGGG  120
+            || ||||| ||||||||||| ||||||||||||||||||||||| |||||||||||||||
+Sbjct  61   ATGGGCCGAATAAACAACCTGAACCCGTCTCGGGAACTAGATCGCGCTCGCGGTGATGGG  120
+
+Query  121  ATCATATTTCCTTTCCGTGAAGCCCTACCTTGTTCTCACGTACTATTCTTTATAGCGTGT  180
+            ||||||||||||||||||||||||||||||||||||||||||| |||||| |||||||||
+Sbjct  121  ATCATATTTCCTTTCCGTGAAGCCCTACCTTGTTCTCACGTACCATTCTTCATAGCGTGT  180
+
+
+
+Lambda      K        H
+    1.33    0.621     1.12 
+
+Gapped
+Lambda      K        H
+    1.28    0.460    0.850 
+
+Effective search space used: 565896
+
+
+  Database: blastn-reverse-strand
+    Posted date:  Dec 24, 2026  12:26 PM
+  Number of letters in database: 1,328
+  Number of sequences in database:  3
+
+
+
+Matrix: blastn matrix 1 -2
+Gap Penalties: Existence: 0, Extension: 2.5

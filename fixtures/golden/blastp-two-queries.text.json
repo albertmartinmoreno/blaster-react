@@ -1,0 +1,78 @@
+{
+  "queries": [
+    {
+      "length": 180,
+      "rows": [
+        {
+          "description": "tq_a homolog of the first query",
+          "maxScore": "345",
+          "totalScore": "345.0",
+          "queryCover": "100%",
+          "eValue": "9e-128",
+          "identities": "92%"
+        },
+        {
+          "description": "tq_b distant homolog of the first query",
+          "maxScore": "135",
+          "totalScore": "135.0",
+          "queryCover": "98%",
+          "eValue": "5e-45",
+          "identities": "48%"
+        },
+        {
+          "description": "tq_e fusion of pieces of both queries",
+          "maxScore": "127",
+          "totalScore": "127.0",
+          "queryCover": "51%",
+          "eValue": "2e-41",
+          "identities": "67%"
+        }
+      ]
+    },
+    {
+      "length": 233,
+      "rows": [
+        {
+          "description": "tq_c homolog of the second query",
+          "maxScore": "357",
+          "totalScore": "372.4",
+          "queryCover": "100%",
+          "eValue": "6e-130",
+          "identities": "78%"
+        },
+        {
+          "description": "tq_e fusion of pieces of both queries",
+          "maxScore": "176",
+          "totalScore": "190.6",
+          "queryCover": "39%",
+          "eValue": "1e-59",
+          "identities": "90%"
+        },
+        {
+          "description": "tq_d fragment of the second query",
+          "maxScore": "131",
+          "totalScore": "131.0",
+          "queryCover": "42%",
+          "eValue": "2e-43",
+          "identities": "70%"
+        },
+        {
+          "description": "tq_a homolog of the first query",
+          "maxScore": "15.0",
+          "totalScore": "15.0",
+          "queryCover": "4%",
+          "eValue": "5.8",
+          "identities": "50%"
+        },
+        {
+          "description": "tq_b distant homolog of the first query",
+          "maxScore": "14.2",
+          "totalScore": "14.2",
+          "queryCover": "5%",
+          "eValue": "9.0",
+          "identities": "38%"
+        }
+      ]
+    }
+  ]
+}

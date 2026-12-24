@@ -1,0 +1,183 @@
+BLASTP 2.17.0+
+
+
+Reference: Stephen F. Altschul, Thomas L. Madden, Alejandro A.
+Schaffer, Jinghui Zhang, Zheng Zhang, Webb Miller, and David J.
+Lipman (1997), "Gapped BLAST and PSI-BLAST: a new generation of
+protein database search programs", Nucleic Acids Res. 25:3389-3402.
+
+
+Reference for composition-based statistics: Alejandro A. Schaffer,
+L. Aravind, Thomas L. Madden, Sergei Shavirin, John L. Spouge, Yuri
+I. Wolf, Eugene V. Koonin, and Stephen F. Altschul (2001),
+"Improving the accuracy of PSI-BLAST protein database searches with
+composition-based statistics and other refinements", Nucleic Acids
+Res. 29:2994-3005.
+
+
+
+Database: blastp-basic
+           5 sequences; 1,199 total letters
+
+
+
+Query= pq_basic synthetic 280 aa query
+
+Length=280
+                                                                      Score     E
+Sequences producing significant alignments:                          (Bits)  Value
+
+ps_close close homolog                                                499     0.0   
+ps_gapped distant homolog with deletions and an insertion             284     3e-100
+ps_domains both ends of the query around an unrelated linker synt...  164     7e-53 
+ps_fragment short internal fragment                                   73.2    2e-20 
+ps_decoy unrelated sequence                                           15.8    4.3   
+
+
+>ps_close close homolog
+Length=280
+
+ Score = 499 bits (1284),  Expect = 0.0, Method: Compositional matrix adjust.
+ Identities = 246/280 (88%), Positives = 250/280 (89%), Gaps = 0/280 (0%)
+
+Query  1    DINNADSYKFFMHERALCCVVRAANNMWFQHQVSEPDWVVETVDTYQQVMCMDACFPQPS  60
+            DINNADSYKF MHERALCCVVRAANNMWFQHQVSEPDWVVETVDTYQQVMCMDA  PQPS
+Sbjct  1    DINNADSYKFGMHERALCCVVRAANNMWFQHQVSEPDWVVETVDTYQQVMCMDAVIPQPS  60
+
+Query  61   TCSIVWLSSKTWYETPPLAARVKLWYSGVLASWFGWDRGISDKALGKYYYMPHSCMQDPP  120
+            TCSIVWLSSKT +ETPPLAARVKLWY GVL SWFGWD GISDKALGKYY+ PHSC QDPP
+Sbjct  61   TCSIVWLSSKTTFETPPLAARVKLWYQGVLESWFGWDDGISDKALGKYYWEPHSCHQDPP  120
+
+Query  121  WDHGCMSMGIKQCLHQHVNGECNCSWESICGETEEHFTPNIDTQMFFTRQWCCLHNCSCC  180
+            WDHGCM M IKQCLH HVN EC CS +SICG TEE  TPN DTQMFFTRQ CCLHNCSC 
+Sbjct  121  WDHGCMKMWIKQCLHFHVNMECMCSEDSICGWTEEMCTPNCDTQMFFTRQVCCLHNCSCL  180
+
+Query  181  RSHNMFTEVRMVTPDTSRMFECHMSSIMRGYGFVILSQCFCYWMSKGHTQHYNGNHPNFP  240
+            RSHNMFTEVRMV PDTS MFECHM SIMRGY FVILSQCF YWMSKGHTQHYNGNHPNFP
+Sbjct  181  RSHNMFTEVRMVGPDTSSMFECHMDSIMRGYDFVILSQCFPYWMSKGHTQHYNGNHPNFP  240
+
+Query  241  WSKFHVFMIQAWIDDICLWDPICRDHISFKKIISGMHVLL  280
+            WSKFHVFMI AWIDDICLW  ICRDHI+FKKIISG HVLL
+Sbjct  241  WSKFHVFMIHAWIDDICLWQGICRDHITFKKIISGGHVLL  280
+
+
+>ps_gapped distant homolog with deletions and an insertion
+Length=279
+
+ Score = 284 bits (726),  Expect = 3e-100, Method: Compositional matrix adjust.
+ Identities = 168/281 (60%), Positives = 178/281 (63%), Gaps = 15/281 (5%)
+
+Query  3    NNADSYKFFMHERALCCVVRAANNMWFQHQVSEPDWVVETVDTYQQVMCMDACFPQPSTC  62
+            NNADSYKFFMHE   CCVV A N+ W Q  VS PD  VE+  TY QVM MDA F   STC
+Sbjct  3    NNADSYKFFMHECLRCCVVWAFNDDWTQRDVSYPDDWVESSITYYQVMLMDASFKIWSTC  62
+
+Query  63   SIVWLSSKTWYETPPLAARVKLWYSGVLASWFGWDRGISDKALGKYYYMPHSCMQDPPWD  122
+            S VW +SK     PP  AR  L+Y+ V   W  WDR ISDK    Y YMPHS  +DPPWD
+Sbjct  63   SFVWTASK-----PPDRARQYLFYNWVEMWWSMWDRWISDKTCDLYKYMPHSKEKDPPWD  117
+
+Query  123  HGCMSMGIKQCLH-------QHVNGECNCSWESICGETEEHFTPNIDTQMFFTRQWCCLH  175
+            HGCM  GIKQCLH       QHV G  N S +SICG T E FTPN  TQ  +  QWC LH
+Sbjct  118  HGCMECGIKQCLHGSGSGSGQHVFGNVNYSCKSICGVTNEDFTPNDATQEGWMEQWCNLH  177
+
+Query  176  NCSCCRSHNMFTEVRMVTPDTSRMFECHMSSIMRGYGFVILSQCFCYWMSKGHTQHYNGN  235
+            NCSCCRSHNM   V MV PDTSRM +  M SIMR Y  VIL Q  CYWMSKG   H NG 
+Sbjct  178  NCSCCRSHNM---VPMVQPDTSRMGKRFMHSIMRRYCRVILPQLGCYWMSKGEDWHTNGL  234
+
+Query  236  HPNFPWSKFHVFMIQAWIDDICLWDPICRDHISFKKIISGM  276
+            HPN  WSK HVFM Q  ID+ICLWD   RDH  FK  I GM
+Sbjct  235  HPNDTWSKEHVFMDQGEIDNICLWDSYIRDHAMFKLHIIGM  275
+
+
+>ps_domains both ends of the query around an unrelated linker synthetic construct 
+with a deliberately long definition line that BLAST 
+has to wrap over several lines in its pairwise text report
+Length=340
+
+ Score = 164 bits (416),  Expect = 7e-53, Method: Compositional matrix adjust.
+ Identities = 88/128 (69%), Positives = 96/128 (75%), Gaps = 12/128 (9%)
+
+Query  1    DINNADSYKFFMHERALCCVVRAANNMWFQHQVSEPDWVVETVDTYQQVMCMDACFPQPS  60
+            DI+NADSYKFF HE ALCC VRAANNMWFQHQVS PDWV ETVDTYQQVMCMDACFPQPS
+Sbjct  1    DIDNADSYKFFDHEVALCCPVRAANNMWFQHQVSVPDWVCETVDTYQQVMCMDACFPQPS  60
+
+Query  61   TCSIVWLSSKTWYETPPLAARVKLWYSGVLA--SWFGWDR---------GISDKALGKYY  109
+            TCSIVWLSSK WYETPPLAARVKLW  G L   SW G D+         G  +  L +++
+Sbjct  61   TCSIVWLSSKGWYETPPLAARVKLWPYGTLPHNSW-GPDQYFFACEPCMGSKENPLFQFF  119
+
+Query  110  YMPHSCMQ  117
+            Y+   C+ 
+Sbjct  120  YIFAECLH  127
+
+
+ Score = 139 bits (349),  Expect = 5e-43, Method: Compositional matrix adjust.
+ Identities = 71/100 (71%), Positives = 76/100 (76%), Gaps = 0/100 (0%)
+
+Query  181  RSHNMFTEVRMVTPDTSRMFECHMSSIMRGYGFVILSQCFCYWMSKGHTQHYNGNHPNFP  240
+             S+ MFTEV MVTPDTS  FE HM SI+R YG  ILS   C  M+KG T +YNGN+PNFP
+Sbjct  241  ESNVMFTEVCMVTPDTSTNFEGHMGSIVRKYGTAILSPVVCGTMTKGRTDNYNGNNPNFP  300
+
+Query  241  WSKFHVFMIQAWIDDICLWDPICRDHISFKKIISGMHVLL  280
+            W  FHVFMI AWIDDI L DPICRDH SFK IISGMHVLL
+Sbjct  301  WPYFHVFMIMAWIDDITLRDPICRDHRSFKSIISGMHVLL  340
+
+
+ Score = 15.0 bits (27),  Expect = 8.1, Method: Compositional matrix adjust.
+ Identities = 9/36 (25%), Positives = 17/36 (47%), Gaps = 2/36 (6%)
+
+Query  160  NIDTQMFFTRQWCCLHNCSCCRSHNMFTEVRMVTPD  195
+            N D+  FF  +      C    ++NM+ + ++  PD
+Sbjct  4    NADSYKFFDHEVALC--CPVRAANNMWFQHQVSVPD  37
+
+
+>ps_fragment short internal fragment
+Length=100
+
+ Score = 73.2 bits (178),  Expect = 2e-20, Method: Compositional matrix adjust.
+ Identities = 32/39 (82%), Positives = 35/39 (90%), Gaps = 0/39 (0%)
+
+Query  102  DKALGKYYYMPHSCMQDPPWDHGCMSMGIKQCLHQHVNG  140
+            DKALGKYYYMP +CMQDPP DHGCMSM IKQ +HQH+NG
+Sbjct  32   DKALGKYYYMPRACMQDPPLDHGCMSMYIKQLVHQHMNG  70
+
+
+>ps_decoy unrelated sequence
+Length=200
+
+ Score = 15.8 bits (29),  Expect = 4.3, Method: Compositional matrix adjust.
+ Identities = 4/9 (44%), Positives = 6/9 (67%), Gaps = 0/9 (0%)
+
+Query  30   QHQVSEPDW  38
+            QH + +P W
+Sbjct  155  QHYIRDPGW  163
+
+
+ Score = 15.4 bits (28),  Expect = 5.8, Method: Compositional matrix adjust.
+ Identities = 5/9 (56%), Positives = 6/9 (67%), Gaps = 0/9 (0%)
+
+Query  51  CMDACFPQP  59
+           CM A FP+ 
+Sbjct  26  CMIAAFPKA  34
+
+
+
+Lambda      K        H        a         alpha
+   0.328    0.137    0.510    0.792     4.96 
+
+Gapped
+Lambda      K        H        a         alpha    sigma
+   0.267   0.0410    0.140     1.90     42.6     43.6 
+
+Effective search space used: 250880
+
+
+  Database: blastp-basic
+    Posted date:  Dec 24, 2026  12:26 PM
+  Number of letters in database: 1,199
+  Number of sequences in database:  5
+
+
+
+Matrix: BLOSUM62
+Gap Penalties: Existence: 11, Extension: 1
+Neighboring words threshold: 11
+Window for multiple hits: 40

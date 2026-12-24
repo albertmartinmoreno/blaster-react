@@ -1,0 +1,7 @@
+/* Any ancestor of the viewer will do, `:root` included. */
+.my-app {
+  --blaster-font: 'Inter', sans-serif;
+  --blaster-accent: #7c3aed;
+  --blaster-radius: 8px;
+  --blaster-graphic-max-height: 40rem;
+}

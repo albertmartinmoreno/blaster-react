@@ -1,0 +1,70 @@
+{
+  "queries": [
+    {
+      "id": "nq_rev",
+      "description": "nq_rev synthetic 450 nt query",
+      "length": 450,
+      "hits": [
+        {
+          "id": "rs_revcomp",
+          "description": "rs_revcomp reverse complement of the whole query with substitutions",
+          "length": 548,
+          "hsps": [
+            {
+              "score": 702,
+              "eValue": 0,
+              "identities": 427,
+              "positives": 427,
+              "gaps": 2,
+              "alignLength": 450,
+              "queryStart": 1,
+              "queryEnd": 450,
+              "subjectStart": 498,
+              "subjectEnd": 51,
+              "querySeq": "TGACCTTAATCGACCATAAGGGCGACGAAAGGCTTAAACCGCTCCTCAAAGGCGACAGCCATCGGCCGGATAAACAACCTCAACCCGTCTCGGGAACTAGATCGAGCTCGCGGTGATGGGATCATATTTCCTTTCCGTGAAGCCCTACCTTGTTCTCACGTACTATTCTTTATAGCGTGTCATATAAGGCCCAGTGATGGGGCGAATAATAGACCTCAAAGGCTTATCAGATTCGAAGGTGGGAAGAAACAGTCTTAATTCGGCCCTTGCGTAGGGTACATGGTGGACTGACACCGACGCCTCATAATTACCTATAGGCCAGACCTGGGCTGGGTGTGTTTGGGTCAAAAGCCATAGTATCGGCCGTGTTTTTGGTGAGCAATCGGACTTATCTGGCGATCATACAGTCTTGCATTAACAGGTCAGCGAAATTCTAATTTTAGAATCCCA",
+              "midline": "|||||||||||||| ||||||||| || |||  ||||||||||||| |||||||||| ||||||||||||||||| ||||||||||||||||||||||||||||||||||||||||||||||| ||||||||||||||| ||||||||||||||||||||||||||||||||| ||||||||||||||||||||||||||  |||||||||| ||||||||||||||||| ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||| ||||||||| |||||| |||| ||| |||||||||||||||||||||| || |||||||||||||||||||||||||||||||||||||| ||||||||||||||||||||||||||||||||||||||",
+              "subjectSeq": "TGACCTTAATCGACAATAAGGGCGCCGCAAGCATTAAACCGCTCCTGAAAGGCGACATCCATCGGCCGGATAAACCACCTCAACCCGTCTCGGGAACTAGATCGAGCTCGCGGTGATGGGATCCTATTTCCTTTCCGTGCAGCCCTACCTTGTTCTCACGTACTATTCTTTATGGCGTGTCATATAAGGCCCAGTGATGG--CGAATAATAGTCCTCAAAGGCTTATCAGCTTCGAAGGTGGGAAGAAACAGTCTTAATTCGGCCCTTGCGTAGGGTACATGGTGGACTGACACCGACGCCTCATAATTACCTATAGGCCGGACCTGGGCGGGGTGTTTTTGCGTCGAAAGCCATAGTATCGGCCGTGTATTCGGTGAGCAATCGGACTTATCTGGCGATCATACAGTCTTTCATTAACAGGTCAGCGAAATTCTAATTTTAGAATCCCA"
+            }
+          ]
+        },
+        {
+          "id": "rs_mixed",
+          "description": "rs_mixed one forward segment and one reverse complemented segment",
+          "length": 580,
+          "hsps": [
+            {
+              "score": 326,
+              "eValue": 4e-93,
+              "identities": 192,
+              "positives": 192,
+              "gaps": 0,
+              "alignLength": 200,
+              "queryStart": 251,
+              "queryEnd": 450,
+              "subjectStart": 580,
+              "subjectEnd": 381,
+              "querySeq": "AGTCTTAATTCGGCCCTTGCGTAGGGTACATGGTGGACTGACACCGACGCCTCATAATTACCTATAGGCCAGACCTGGGCTGGGTGTGTTTGGGTCAAAAGCCATAGTATCGGCCGTGTTTTTGGTGAGCAATCGGACTTATCTGGCGATCATACAGTCTTGCATTAACAGGTCAGCGAAATTCTAATTTTAGAATCCCA",
+              "midline": "|||||||||||||||||||||||| ||| |||||||||||||||||||||||||||| |||||||||||||||||||||||||||||| |||||||||||||||||| ||||||| ||||||||||||||||||||||||||||| ||||||||||||||||||||||||||||||||||||||||||| ||||||||||",
+              "subjectSeq": "AGTCTTAATTCGGCCCTTGCGTAGTGTAGATGGTGGACTGACACCGACGCCTCATAAGTACCTATAGGCCAGACCTGGGCTGGGTGTGCTTGGGTCAAAAGCCATAGGATCGGCCATGTTTTTGGTGAGCAATCGGACTTATCTGTCGATCATACAGTCTTGCATTAACAGGTCAGCGAAATTCTAATTATAGAATCCCA"
+            },
+            {
+              "score": 283,
+              "eValue": 2e-80,
+              "identities": 171,
+              "positives": 171,
+              "gaps": 0,
+              "alignLength": 180,
+              "queryStart": 1,
+              "queryEnd": 180,
+              "subjectStart": 1,
+              "subjectEnd": 180,
+              "querySeq": "TGACCTTAATCGACCATAAGGGCGACGAAAGGCTTAAACCGCTCCTCAAAGGCGACAGCCATCGGCCGGATAAACAACCTCAACCCGTCTCGGGAACTAGATCGAGCTCGCGGTGATGGGATCATATTTCCTTTCCGTGAAGCCCTACCTTGTTCTCACGTACTATTCTTTATAGCGTGT",
+              "midline": "||||||||||||||||||||||||||||||||||||||||||| |||| ||||||||| ||| ||||| ||||||||||| ||||||||||||||||||||||| |||||||||||||||||||||||||||||||||||||||||||||||||||||||||| |||||| |||||||||",
+              "subjectSeq": "TGACCTTAATCGACCATAAGGGCGACGAAAGGCTTAAACCGCTACTCACAGGCGACAGGCATGGGCCGAATAAACAACCTGAACCCGTCTCGGGAACTAGATCGCGCTCGCGGTGATGGGATCATATTTCCTTTCCGTGAAGCCCTACCTTGTTCTCACGTACCATTCTTCATAGCGTGT"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

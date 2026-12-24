@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.tools/
+coverage/
+__screenshots__/
+.vitest-attachments/
+.vitest/

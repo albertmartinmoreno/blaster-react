@@ -1,0 +1,94 @@
+BLASTP 2.17.0+
+
+
+Reference: Stephen F. Altschul, Thomas L. Madden, Alejandro A.
+Schaffer, Jinghui Zhang, Zheng Zhang, Webb Miller, and David J.
+Lipman (1997), "Gapped BLAST and PSI-BLAST: a new generation of
+protein database search programs", Nucleic Acids Res. 25:3389-3402.
+
+
+Reference for composition-based statistics: Alejandro A. Schaffer,
+L. Aravind, Thomas L. Madden, Sergei Shavirin, John L. Spouge, Yuri
+I. Wolf, Eugene V. Koonin, and Stephen F. Altschul (2001),
+"Improving the accuracy of PSI-BLAST protein database searches with
+composition-based statistics and other refinements", Nucleic Acids
+Res. 29:2994-3005.
+
+
+
+Database: blastp-gt-query-title
+           2 sequences; 300 total letters
+
+
+
+Query= gt_query first title >gi|222|gb|AAB00002.1| second title
+>gi|333|emb|CAA00003.1| third title
+
+Length=150
+                                                                      Score     E
+Sequences producing significant alignments:                          (Bits)  Value
+
+gtq_close wraps nothing                                               300     2e-111
+gtq_far a second subject                                              193     6e-69 
+
+
+>gtq_close wraps nothing
+Length=150
+
+ Score = 300 bits (769),  Expect = 2e-111, Method: Compositional matrix adjust.
+ Identities = 141/150 (94%), Positives = 143/150 (95%), Gaps = 0/150 (0%)
+
+Query  1    WHVNRCTHYILSHMRDKHGDRVNHSMIPQHDQRLHEYMKPPIQDPQARHVENANNAKWFC  60
+            WHVNRC HYILSHMRDKHGDRVNHSMIPQH +RLHEY+KPPIQDPQARHVE ANN KWFC
+Sbjct  1    WHVNRCVHYILSHMRDKHGDRVNHSMIPQHHRRLHEYVKPPIQDPQARHVELANNTKWFC  60
+
+Query  61   QGKDFPNWSGSTLGTADDCWNVREYYRFGHVRFDFLMPDCVVNRCHKMDKFKRHQETMIE  120
+            QGKDFPNWSGSTLGTADDCWNVREYYRFGHVRF  LMPDCVVNRCHKMDKFKRH ETMIE
+Sbjct  61   QGKDFPNWSGSTLGTADDCWNVREYYRFGHVRFLVLMPDCVVNRCHKMDKFKRHMETMIE  120
+
+Query  121  KGAAPYRWCMIKSHVWVMMAFLNNPPCITD  150
+            KGAAPYRWCMIKSHVWVMMAFLNNPPCITD
+Sbjct  121  KGAAPYRWCMIKSHVWVMMAFLNNPPCITD  150
+
+
+>gtq_far a second subject
+Length=150
+
+ Score = 193 bits (490),  Expect = 6e-69, Method: Compositional matrix adjust.
+ Identities = 102/150 (68%), Positives = 107/150 (71%), Gaps = 0/150 (0%)
+
+Query  1    WHVNRCTHYILSHMRDKHGDRVNHSMIPQHDQRLHEYMKPPIQDPQARHVENANNAKWFC  60
+            WHV  CT  +  H   KH DRVNHSMIPQHDQRL E MKPPIQ PQARHVEN  NAK FC
+Sbjct  1    WHVTFCTSCLEYHHTWKHTDRVNHSMIPQHDQRLCETMKPPIQFPQARHVENNLNAKPFC  60
+
+Query  61   QGKDFPNWSGSTLGTADDCWNVREYYRFGHVRFDFLMPDCVVNRCHKMDKFKRHQETMIE  120
+               DF  W G TLGTA  C N REYYR  HV F+F+MPDCVV  C KMD F  HQE MI 
+Sbjct  61   CAIDFKCWRGWTLGTAVRCDNWREYYRGEHVEFEFMMPDCVVKTCIKMDFFIGHQEHMIH  120
+
+Query  121  KGAAPYRWCMIKSHVWVMMAFLNNPPCITD  150
+            KG APYRWCMIKS+VWV+M FL NPP  TD
+Sbjct  121  KGYAPYRWCMIKSYVWVLMWFLANPPFETD  150
+
+
+
+Lambda      K        H        a         alpha
+   0.326    0.138    0.498    0.792     4.96 
+
+Gapped
+Lambda      K        H        a         alpha    sigma
+   0.267   0.0410    0.140     1.90     42.6     43.6 
+
+Effective search space used: 33282
+
+
+  Database: blastp-gt-query-title
+    Posted date:  Dec 24, 2026  2:37 PM
+  Number of letters in database: 300
+  Number of sequences in database:  2
+
+
+
+Matrix: BLOSUM62
+Gap Penalties: Existence: 11, Extension: 1
+Neighboring words threshold: 11
+Window for multiple hits: 40
