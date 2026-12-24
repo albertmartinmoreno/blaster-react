@@ -1,10 +1,13 @@
 import { act, cleanup, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { StrictMode } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { commands, page } from 'vitest/browser';
 import source from '../../../fixtures/generated/blastp-two-queries.xml?raw';
+import { BlastProvider } from '../composition/BlastProvider';
 import '../styles/blaster.css';
+import { AlignmentsTable } from './AlignmentsTable';
 import { BlastViewer } from './BlastViewer';
 
 declare module 'vitest/browser' {
@@ -15,6 +18,7 @@ declare module 'vitest/browser' {
 
 afterEach(async () => {
   cleanup();
+  document.querySelectorAll('style[data-consumer]').forEach((style) => style.remove());
   await commands.emulateColorScheme(null);
 });
 
@@ -119,6 +123,85 @@ describe('BlastViewer theming', () => {
     for (const text of texts) {
       expect(contrast(getComputedStyle(text).fill, background())).toBeGreaterThanOrEqual(4.5);
     }
+  });
+});
+
+describe('BlastViewer theming by the consumer', () => {
+  const CUSTOM = 'rgb(1, 2, 3)';
+
+  /** A consumer's rule, loaded before the library's stylesheet so that order cannot help it. */
+  function consumerRule(selector: string) {
+    const style = document.createElement('style');
+    style.dataset.consumer = '';
+    style.textContent = `${selector} { --blaster-fg: ${CUSTOM}; }`;
+    document.head.prepend(style);
+  }
+
+  const modes = [
+    ['light', 'light', undefined],
+    ['OS dark', 'dark', undefined],
+    ['forced dark', 'light', 'dark'],
+  ] as const;
+
+  it.each(
+    [':root', '.blaster-root', '.wrapper', '.blaster-table'].flatMap((selector) =>
+      modes.map(([mode, system, theme]) => ({ selector, mode, system, theme })),
+    ),
+  )('takes a variable set on $selector in $mode', async ({ selector, system, theme }) => {
+    await commands.emulateColorScheme(system);
+    consumerRule(selector);
+
+    render(
+      <div className="wrapper">
+        <BlastViewer source={source} theme={theme} />
+      </div>,
+    );
+    await act(async () => {});
+
+    expect(getComputedStyle(find('.blaster-table-content')).color).toBe(CUSTOM);
+  });
+
+  it('takes a variable set in the style of a part used without the viewer', async () => {
+    render(
+      <BlastProvider source={source}>
+        <AlignmentsTable />
+      </BlastProvider>,
+    );
+    await act(async () => {});
+
+    find('.blaster-table').style.setProperty('--blaster-fg', CUSTOM);
+
+    expect(getComputedStyle(find('.blaster-table-content')).color).toBe(CUSTOM);
+  });
+});
+
+describe('BlastViewer selection callback', () => {
+  const graphicRow = () => find<SVGGElement>('g[data-hit-index="0"]');
+  const tableButton = () => find('.blaster-table tbody button');
+  const press = (target: () => HTMLElement | SVGElement, key: string) => async () => {
+    target().focus();
+    await userEvent.keyboard(key);
+  };
+
+  it.each([
+    ['a click on a graphic row', () => userEvent.click(graphicRow())],
+    ['Enter on a graphic row', press(graphicRow, '{Enter}')],
+    ['Space on a graphic row', press(graphicRow, ' ')],
+    ['a click on a table button', () => userEvent.click(tableButton())],
+    ['Enter on a table button', press(tableButton, '{Enter}')],
+    ['Space on a table button', press(tableButton, ' ')],
+  ])('is called once for %s, in strict mode', async (_, activate) => {
+    const onHitSelect = vi.fn();
+    render(
+      <StrictMode>
+        <BlastViewer source={source} onHitSelect={onHitSelect} />
+      </StrictMode>,
+    );
+    await act(async () => {});
+
+    await activate();
+
+    expect(onHitSelect).toHaveBeenCalledOnce();
   });
 });
 
