@@ -68,6 +68,22 @@ describe('xmlParser.parse', () => {
     failure(basic + second);
   });
 
+  // The NCBI DTD makes the element optional: a query without it matched nothing.
+  const HIT_LIST = /<Iteration_hits>[\s\S]*?<\/Iteration_hits>\n/;
+
+  it('reads a query without <Iteration_hits> as one without hits', () => {
+    const report = damaged(HIT_LIST, '', read('generated/blastp-no-hits.xml'));
+    const { queries } = xmlParser.parse(report);
+    expect(queries).toHaveLength(1);
+    expect(queries[0]?.hits).toEqual([]);
+  });
+
+  it('keeps every query when one of them has no <Iteration_hits>', () => {
+    const report = damaged(HIT_LIST, '', read('generated/blastp-two-queries.xml'));
+    const [first, second] = parseRun('blastp-two-queries').queries;
+    expect(xmlParser.parse(report).queries).toEqual([{ ...first, hits: [] }, second]);
+  });
+
   it('decodes XML entities', () => {
     const report = damaged(
       '<Hit_def>close homolog</Hit_def>',
@@ -166,7 +182,6 @@ describe('xmlParser.parse', () => {
     ['truncation', basic.slice(0, basic.indexOf('<Hsp_hseq>') + 40)],
     ['missing closing root', damaged('</BlastOutput>', '')],
     ['no iterations', '<BlastOutput></BlastOutput>'],
-    ['missing hit list', damaged(/<Iteration_hits>[\s\S]*<\/Iteration_hits>/, '')],
     ['hit without HSPs', damaged(/<Hit_hsps>[\s\S]*?<\/Hit_hsps>/, '<Hit_hsps></Hit_hsps>')],
     ['missing query definition', damaged(/<Iteration_query-def>.*\n/, '')],
     ['zero query length', damaged('<Iteration_query-len>280<', '<Iteration_query-len>0<')],

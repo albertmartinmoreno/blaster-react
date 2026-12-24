@@ -53,11 +53,6 @@ function decodeEntity(entity: string, name: string): string {
   return code <= 0x10ffff ? String.fromCodePoint(code) : entity;
 }
 
-/** The undecoded content of an element that holds other elements. */
-function container(xml: string, tag: string): string {
-  return elements(xml, tag)[0] ?? fail(`Missing <${tag}>`);
-}
-
 /** The decoded content of the first `<tag>` element, with its white space untouched. */
 function text(xml: string, tag: string): string | undefined {
   return elements(xml, tag)[0]?.replace(ENTITY, decodeEntity);
@@ -160,8 +155,8 @@ function parseQuery(iteration: string): Query {
     id: description.split(/\s+/)[0] ?? '',
     description,
     length: positive(iteration, 'Iteration_query-len'),
-    // A query without hits still has the element, empty.
-    hits: elements(container(iteration, 'Iteration_hits'), 'Hit').map(parseHit),
+    // Optional in the DTD: a query without hits has it empty, or not at all.
+    hits: elements(elements(iteration, 'Iteration_hits')[0] ?? '', 'Hit').map(parseHit),
   };
 }
 
