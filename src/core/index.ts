@@ -19,3 +19,22 @@ export type { HitSummary } from './domain/summary';
 export { normalizeText } from './parsers/normalize';
 export { textParser } from './parsers/textParser';
 export { xmlParser } from './parsers/xmlParser';
+
+// ---------------------------------------------------------------------------
+// Internal: used by the React layer. Not part of the documented API.
+// ---------------------------------------------------------------------------
+
+/** @internal */
+export { buildTableCsv, exportTableCsv } from './application/exportTableCsv';
+/** @internal */
+export { exportView } from './application/exportView';
+/** @internal */
+export {
+  initialViewState,
+  selectHit,
+  selectHsp,
+  selectQuery,
+  viewReducer,
+} from './application/viewState';
+/** @internal */
+export type { ViewAction, ViewState } from './application/viewState';
