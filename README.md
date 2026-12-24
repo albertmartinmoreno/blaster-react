@@ -59,8 +59,9 @@ export function QuickStart() {
 ```
 
 A new `source` replaces the report. A blank or missing one shows a placeholder, and a report that
-cannot be read shows its error. A callback of yours that throws is reported with `console.error` and
-changes nothing else.
+cannot be read shows its error. A callback of yours that throws synchronously is caught, reported with
+`console.error` and changes nothing else; a rejected promise from an `async` callback is yours to
+handle.
 
 The props are exported as the type `BlastViewerProps`.
 
