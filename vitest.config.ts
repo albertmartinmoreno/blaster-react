@@ -11,7 +11,7 @@ const browserTests = '**/*.browser.test.{ts,tsx}';
 const source = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const packageAlias = [
   { find: /^blaster-react$/, replacement: source('src/react/index.ts') },
-  { find: /^blaster-react\/core$/, replacement: source('src/core/index.ts') },
+  { find: /^blaster-react\/core$/, replacement: source('src/core/public.ts') },
   { find: /^blaster-react\/styles\.css$/, replacement: source('src/react/styles/blaster.css') },
 ];
 

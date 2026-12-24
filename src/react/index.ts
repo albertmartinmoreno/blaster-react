@@ -26,7 +26,6 @@ export {
   hspQueryRange,
   loadReport,
   mergeOverlappingRanges,
-  normalizeText,
   queryCover,
   residueColor,
   residueTextColor,

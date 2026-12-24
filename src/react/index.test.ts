@@ -29,7 +29,6 @@ describe('the package entry', () => {
         'hspQueryRange',
         'loadReport',
         'mergeOverlappingRanges',
-        'normalizeText',
         'queryCover',
         'residueColor',
         'residueTextColor',

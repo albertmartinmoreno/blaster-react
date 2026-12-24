@@ -13,6 +13,32 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const scratch = mkdtempSync(join(tmpdir(), 'blaster-check-'));
 const tsc = join(root, 'node_modules/typescript/bin/tsc');
 
+/** What `blaster-react/core` documents, and so all that it may export at run time. */
+const PUBLIC_CORE_NAMES = [
+  'BUCKET_COLORS',
+  'BUCKET_LABELS',
+  'BlastError',
+  'BlastLoadError',
+  'BlastParseError',
+  'ExportError',
+  'UnsupportedFormatError',
+  'eValueBucket',
+  'formatEValue',
+  'formatPercent',
+  'formatScore',
+  'formatTotalScore',
+  'hspQueryRange',
+  'loadReport',
+  'mergeOverlappingRanges',
+  'queryCover',
+  'residueColor',
+  'residueTextColor',
+  'scoreBucket',
+  'summarizeHit',
+  'textParser',
+  'xmlParser',
+];
+
 /** What src/core/index.ts marks as `@internal`. */
 const INTERNAL_NAMES = [
   'buildTableCsv',
@@ -20,6 +46,7 @@ const INTERNAL_NAMES = [
   'exportView',
   'initialViewState',
   'matchPercent',
+  'normalizeText',
   'selectHit',
   'selectHsp',
   'selectQuery',
@@ -109,6 +136,18 @@ try {
       assert.ok(report.queries[0].hits.length > 0, file);
     }
     `,
+  );
+  const exported = node(
+    core,
+    `
+    const core = await import('blaster-react/core');
+    console.log(JSON.stringify(Object.keys(core)));
+    `,
+  );
+  assert.deepEqual(
+    JSON.parse(exported).sort(),
+    [...PUBLIC_CORE_NAMES].sort(),
+    'runtime exports of blaster-react/core',
   );
   // The Node example of the README.
   copyFileSync(join(root, 'examples/parse-report.mjs'), join(core, 'parse-report.mjs'));

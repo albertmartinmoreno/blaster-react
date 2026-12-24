@@ -19,7 +19,7 @@ export default defineConfig({
   oxc: { exclude: [/\.js$/, /\.d\.[cm]?ts$/] },
   build: {
     lib: {
-      entry: { index: 'src/react/index.ts', core: 'src/core/index.ts' },
+      entry: { index: 'src/react/index.ts', core: 'src/core/public.ts' },
       formats: ['es'],
     },
     rolldownOptions: {
