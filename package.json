@@ -5,6 +5,7 @@
   "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
+    "dev": "vite demo",
     "typecheck": "tsc -p tsconfig.core.json && tsc -p tsconfig.react.json",
     "lint": "eslint .",
     "test": "vitest run --project core --project react",
@@ -28,6 +29,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitest/browser-playwright": "^5.1.2",
+    "axe-core": "^4.14.1",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "jsdom": "^31.3.0",

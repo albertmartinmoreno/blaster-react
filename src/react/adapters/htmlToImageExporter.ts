@@ -30,6 +30,13 @@ function scrollToStart(target: HTMLElement) {
   return () => scrollTo(scrollLeft, scrollTop);
 }
 
+/** JPEG has no transparency, so what is not painted would come out black. */
+function jpegBackground(target: HTMLElement) {
+  // The option replaces the background of the element, so it is only given when there is none.
+  if (getComputedStyle(target).backgroundColor !== 'rgba(0, 0, 0, 0)') return {};
+  return { backgroundColor: '#ffffff' };
+}
+
 /**
  * Draws an element with `html-to-image`, which is only downloaded on the first export.
  *
@@ -48,8 +55,7 @@ export const htmlToImageExporter: ImageExporter<HTMLElement> = {
           ...wholeContent(target),
           skipFonts: true,
           type: `image/${format}`,
-          // JPEG has no transparency, so what is not painted would come out black.
-          ...(format === 'jpeg' && { backgroundColor: '#ffffff' }),
+          ...(format === 'jpeg' && jpegBackground(target)),
         });
         if (!blob) throw new Error('The browser produced no image');
         return new Uint8Array(await blob.arrayBuffer());

@@ -1,3 +1,77 @@
+/* The theme. Each use below has a fallback too, so that the parts look right without this root. */
+.blaster-root {
+  --blaster-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --blaster-mono-font: ui-monospace, Menlo, Consolas, monospace;
+  --blaster-fg: #1f2933;
+  --blaster-bg: #ffffff;
+  --blaster-muted: #52606d;
+  --blaster-border: #767676;
+  --blaster-accent: #1a5fb4;
+  --blaster-row-hover: rgb(127 127 127 / 0.15);
+  --blaster-radius: 4px;
+  --blaster-gap: 0.5rem;
+  --blaster-error: #a4251a;
+  color-scheme: light;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--blaster-gap);
+  padding: var(--blaster-gap);
+  border-radius: var(--blaster-radius);
+  background: var(--blaster-bg);
+  color: var(--blaster-fg);
+  font-family: var(--blaster-font);
+}
+
+@media (prefers-color-scheme: dark) {
+  .blaster-root:not([data-theme='light']) {
+    --blaster-fg: #e6e9ed;
+    --blaster-bg: #1b1f24;
+    --blaster-muted: #a7b0ba;
+    --blaster-border: #7d8590;
+    --blaster-accent: #78aeed;
+    --blaster-row-hover: rgb(255 255 255 / 0.1);
+    --blaster-error: #ff9c8f;
+    color-scheme: dark;
+  }
+}
+
+.blaster-root[data-theme='dark'] {
+  --blaster-fg: #e6e9ed;
+  --blaster-bg: #1b1f24;
+  --blaster-muted: #a7b0ba;
+  --blaster-border: #7d8590;
+  --blaster-accent: #78aeed;
+  --blaster-row-hover: rgb(255 255 255 / 0.1);
+  --blaster-error: #ff9c8f;
+  color-scheme: dark;
+}
+
+.blaster-root h2 {
+  margin: var(--blaster-gap) 0;
+  font-size: 1.25rem;
+}
+
+.blaster-status,
+.blaster-graphic-detail {
+  color: var(--blaster-muted, inherit);
+}
+
+/* What is exported paints its own background, so that an image is readable wherever it is put. The
+   flow root keeps the margins of its first and last children inside it. */
+.blaster-graphic-content,
+.blaster-table-content,
+.blaster-alignment-content {
+  display: flow-root;
+  background: var(--blaster-bg, transparent);
+}
+
+.blaster-button:focus-visible,
+.blaster-query-selector select:focus-visible {
+  outline: 2px solid var(--blaster-accent, #1a5fb4);
+  outline-offset: 1px;
+}
+
 .blaster-query-selector {
   display: flex;
   align-items: center;
@@ -7,6 +81,10 @@
 .blaster-query-selector select {
   flex: 1;
   min-width: 0;
+  border: 1px solid var(--blaster-border, #767676);
+  border-radius: var(--blaster-radius, 4px);
+  background: var(--blaster-bg, #ffffff);
+  color: var(--blaster-fg, #1f2933);
   font: inherit;
 }
 
@@ -23,8 +101,8 @@
   padding: 0.25rem 0.75rem;
   border: 1px solid var(--blaster-border, #767676);
   border-radius: var(--blaster-radius, 4px);
-  background: var(--blaster-surface, #ffffff);
-  color: var(--blaster-text, #1f2933);
+  background: var(--blaster-bg, #ffffff);
+  color: var(--blaster-fg, #1f2933);
   font: inherit;
   cursor: pointer;
 }
@@ -36,7 +114,7 @@
 }
 
 .blaster-export-error,
-.blaster-status-error {
+.blaster-status.blaster-status-error {
   color: var(--blaster-error, #a4251a);
 }
 
@@ -58,7 +136,7 @@
    are large enough to click. Narrower containers scroll sideways instead. */
 .blaster-graphic-content {
   min-width: 816px;
-  color: var(--blaster-text, #1f2933);
+  color: var(--blaster-fg, #1f2933);
 }
 
 .blaster-graphic-svg {
@@ -76,11 +154,11 @@
 }
 
 .blaster-graphic-row:hover .blaster-graphic-outline {
-  fill: var(--blaster-hover, rgb(127 127 127 / 0.15));
+  fill: var(--blaster-row-hover, rgb(127 127 127 / 0.15));
 }
 
 .blaster-graphic-row:focus-visible .blaster-graphic-outline {
-  stroke: var(--blaster-focus, #1a5fb4);
+  stroke: var(--blaster-accent, #1a5fb4);
   stroke-dasharray: 4 2;
 }
 
@@ -103,7 +181,7 @@
 /* What is exported: as wide as the table, so that it never scrolls itself. */
 .blaster-table-content {
   min-width: min-content;
-  color: var(--blaster-text, #1f2933);
+  color: var(--blaster-fg, #1f2933);
 }
 
 .blaster-table table {
@@ -161,7 +239,7 @@
 }
 
 .blaster-table tbody tr:hover {
-  background: var(--blaster-hover, rgb(127 127 127 / 0.15));
+  background: var(--blaster-row-hover, rgb(127 127 127 / 0.15));
 }
 
 /* A bar and bold text mark the selected row without relying on colour. */
@@ -174,7 +252,7 @@
 }
 
 .blaster-table button:focus-visible {
-  outline: 2px solid var(--blaster-focus, #1a5fb4);
+  outline: 2px solid var(--blaster-accent, #1a5fb4);
   outline-offset: 1px;
 }
 
@@ -198,14 +276,14 @@
 }
 
 .blaster-alignment-scroll:focus-visible {
-  outline: 2px solid var(--blaster-focus, #1a5fb4);
+  outline: 2px solid var(--blaster-accent, #1a5fb4);
   outline-offset: -2px;
 }
 
 /* What is exported: at least as wide as the longest line, so that it never scrolls itself. */
 .blaster-alignment-content {
   min-width: min-content;
-  color: var(--blaster-text, #1f2933);
+  color: var(--blaster-fg, #1f2933);
 }
 
 .blaster-alignment h3,
@@ -214,7 +292,7 @@
 }
 
 .blaster-alignment pre {
-  font-family: var(--blaster-font-mono, ui-monospace, Menlo, Consolas, monospace);
+  font-family: var(--blaster-mono-font, ui-monospace, Menlo, Consolas, monospace);
   font-variant-ligatures: none;
   line-height: 1.5;
   white-space: pre;

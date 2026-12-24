@@ -186,3 +186,15 @@ describe('browserFileSaver', () => {
     expect(document.querySelector('a')).toBeNull();
   });
 });
+
+describe('htmlToImageExporter background', () => {
+  it('keeps the background of the element in a JPEG', async () => {
+    const div = mount('div', { width: '40px', height: '20px', background: 'blue' });
+
+    const image = await decode(await htmlToImageExporter.render(div, 'jpeg'), 'image/jpeg');
+
+    const [red, green, blue] = image.pixel(20, 10) as [number, number, number];
+    expect(Math.max(red, green)).toBeLessThan(10);
+    expect(blue).toBeGreaterThan(245);
+  });
+});

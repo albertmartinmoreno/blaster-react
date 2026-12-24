@@ -18,6 +18,14 @@ const takeDownload: BrowserCommand<[]> = async () => {
   return { name: file.suggestedFilename(), bytes: [...(await readFile(await file.path()))] };
 };
 
+// The colour scheme is a setting of the browser, which only Playwright can change.
+const emulateColorScheme: BrowserCommand<[scheme: 'light' | 'dark' | null]> = async (
+  { page },
+  scheme,
+) => {
+  await page.emulateMedia({ colorScheme: scheme });
+};
+
 export default defineConfig({
   test: {
     projects: [
@@ -46,7 +54,7 @@ export default defineConfig({
             enabled: true,
             provider: playwright(),
             headless: true,
-            commands: { watchForDownload, takeDownload },
+            commands: { watchForDownload, takeDownload, emulateColorScheme },
             instances: [{ browser: 'chromium' }],
           },
         },
