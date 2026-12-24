@@ -1,0 +1,33 @@
+{
+  "queries": [
+    {
+      "length": 650,
+      "rows": [
+        {
+          "description": "xs_exact the encoded protein with a few substitutions",
+          "maxScore": "403.29",
+          "totalScore": "403.3",
+          "queryCover": "92%",
+          "eValue": "8.76933e-150",
+          "identities": "96%"
+        },
+        {
+          "description": "xs_distant distant homolog with a deletion",
+          "maxScore": "228.794",
+          "totalScore": "264.2",
+          "queryCover": "91%",
+          "eValue": "5.91085e-81",
+          "identities": "61%"
+        },
+        {
+          "description": "xs_tail carboxy terminal half",
+          "maxScore": "154.066",
+          "totalScore": "154.1",
+          "queryCover": "41%",
+          "eValue": "2.41446e-52",
+          "identities": "84%"
+        }
+      ]
+    }
+  ]
+}

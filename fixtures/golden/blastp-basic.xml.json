@@ -1,0 +1,49 @@
+{
+  "queries": [
+    {
+      "length": 280,
+      "rows": [
+        {
+          "description": "ps_close close homolog",
+          "maxScore": "499.204",
+          "totalScore": "499.2",
+          "queryCover": "100%",
+          "eValue": "0",
+          "identities": "88%"
+        },
+        {
+          "description": "ps_gapped distant homolog with deletions and an insertion",
+          "maxScore": "284.263",
+          "totalScore": "284.3",
+          "queryCover": "97%",
+          "eValue": "3.25796e-100",
+          "identities": "60%"
+        },
+        {
+          "description": "ps_domains both ends of the query around an unrelated linker synthetic construct with a deliberately long definition line that BLAST has to wrap over several lines in its pairwise text report",
+          "maxScore": "164.851",
+          "totalScore": "318.9",
+          "queryCover": "84%",
+          "eValue": "7.11866e-53",
+          "identities": "69%"
+        },
+        {
+          "description": "ps_fragment short internal fragment",
+          "maxScore": "73.1738",
+          "totalScore": "73.2",
+          "queryCover": "13%",
+          "eValue": "1.5629e-20",
+          "identities": "82%"
+        },
+        {
+          "description": "ps_decoy unrelated sequence",
+          "maxScore": "15.779",
+          "totalScore": "31.2",
+          "queryCover": "6%",
+          "eValue": "4.31652",
+          "identities": "44%"
+        }
+      ]
+    }
+  ]
+}

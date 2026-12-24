@@ -1,0 +1,25 @@
+{
+  "queries": [
+    {
+      "length": 450,
+      "rows": [
+        {
+          "description": "rs_revcomp reverse complement of the whole query with substitutions",
+          "maxScore": "702",
+          "totalScore": "702.0",
+          "queryCover": "100%",
+          "eValue": "0.0",
+          "identities": "95%"
+        },
+        {
+          "description": "rs_mixed one forward segment and one reverse complemented segment",
+          "maxScore": "326",
+          "totalScore": "609.0",
+          "queryCover": "84%",
+          "eValue": "4e-93",
+          "identities": "96%"
+        }
+      ]
+    }
+  ]
+}
