@@ -180,3 +180,41 @@
 .blaster-table-empty {
   text-align: center;
 }
+
+.blaster-alignment {
+  min-width: 0;
+}
+
+.blaster-alignment-paging {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--blaster-gap, 0.5rem);
+}
+
+.blaster-alignment-scroll {
+  overflow-x: auto;
+}
+
+.blaster-alignment-scroll:focus-visible {
+  outline: 2px solid var(--blaster-focus, #1a5fb4);
+  outline-offset: -2px;
+}
+
+/* What is exported: at least as wide as the longest line, so that it never scrolls itself. */
+.blaster-alignment-content {
+  min-width: min-content;
+  color: var(--blaster-text, #1f2933);
+}
+
+.blaster-alignment h3,
+.blaster-alignment-stats {
+  overflow-wrap: anywhere;
+}
+
+.blaster-alignment pre {
+  font-family: var(--blaster-font-mono, ui-monospace, Menlo, Consolas, monospace);
+  font-variant-ligatures: none;
+  line-height: 1.5;
+  white-space: pre;
+}

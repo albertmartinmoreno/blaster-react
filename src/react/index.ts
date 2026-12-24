@@ -7,3 +7,4 @@ export { useBlastSelection } from './hooks/useBlastSelection';
 export { AlignmentsGraphic } from './components/AlignmentsGraphic';
 export { QuerySelector } from './components/QuerySelector';
 export { AlignmentsTable } from './components/AlignmentsTable';
+export { SingleAlignment } from './components/SingleAlignment';
