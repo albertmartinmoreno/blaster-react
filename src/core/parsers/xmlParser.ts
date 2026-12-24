@@ -160,14 +160,24 @@ function parseHit(hit: string): Hit {
   return { ...hitName(hit), length: positive(hit, 'Hit_len'), hsps };
 }
 
+/**
+ * The DTD makes `<Iteration_hits>` optional: a query without hits has it empty, or not at all. Hits
+ * without it mean a damaged report, not a query that matched nothing.
+ */
+function parseHits(iteration: string): Hit[] {
+  const [list] = elements(iteration, 'Iteration_hits');
+  if (list !== undefined) return elements(list, 'Hit').map(parseHit);
+  if (elements(iteration, 'Hit').length > 0) fail('<Hit> outside <Iteration_hits>');
+  return [];
+}
+
 function parseQuery(iteration: string): Query {
   const description = required(iteration, 'Iteration_query-def').trim();
   return {
     id: description.split(/\s+/)[0] ?? '',
     description,
     length: positive(iteration, 'Iteration_query-len'),
-    // Optional in the DTD: a query without hits has it empty, or not at all.
-    hits: elements(elements(iteration, 'Iteration_hits')[0] ?? '', 'Hit').map(parseHit),
+    hits: parseHits(iteration),
   };
 }
 

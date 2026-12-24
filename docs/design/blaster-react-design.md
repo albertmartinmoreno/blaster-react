@@ -237,8 +237,8 @@ Exactly what `src/core/public.ts` exports; the package check asserts the runtime
 - Types: `BlastReport`, `Query`, `Hit`, `Hsp`, `HitSummary`, `Range`, `Bucket`, `BlastParser`,
   `ImageExporter`, `FileSaver`.
 
-The reducer, the selectors, the export use cases, the percentage rule and text normalization are
-internal: the React layer reaches them through `src/core/index.ts`.
+The reducer, the selectors, the export use cases and the percentage rule are internal: the React
+layer reaches them through `src/core/index.ts`. Text normalization is used only by the parsers.
 
 ## 6. React layer
 
@@ -379,7 +379,7 @@ Two more size the graphic: `--blaster-graphic-max-height` and `--blaster-graphic
 | Hit selected, then query changes | selection reset by the reducer |
 | Windows line endings, BOM | normalized before parsing |
 | Several concatenated reports, text or XML | all queries collected |
-| XML `<Iteration>` without `<Iteration_hits>` (optional in the DTD) | a query with zero hits |
+| XML `<Iteration>` without `<Iteration_hits>` (optional in the DTD) | a query with zero hits; with a `<Hit>` element present, `BlastParseError` |
 | BLAST XML2 (`<BlastOutput2>`) | `UnsupportedFormatError` |
 | Negative or non-finite score or e-value; identities, positives or gaps negative, fractional or above the alignment length; XML counts or coordinates that are not plain integers | `BlastParseError` |
 | Text `Positives` / `Gaps` field | absent: falls back (identities / 0); present but malformed: `BlastParseError` |

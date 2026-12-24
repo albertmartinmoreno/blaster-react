@@ -84,6 +84,13 @@ describe('xmlParser.parse', () => {
     expect(xmlParser.parse(report).queries).toEqual([{ ...first, hits: [] }, second]);
   });
 
+  it('rejects hits that are not inside <Iteration_hits>', () => {
+    const report = damaged('<Iteration_hits>', '');
+    const untagged = damaged('</Iteration_hits>', '', report);
+    expect(untagged).toContain('<Hit>');
+    expect(failure(untagged).message).toContain('Iteration_hits');
+  });
+
   it('does not claim BLAST XML2', () => {
     expect(xmlParser.canParse('<?xml version="1.0"?>\n<BlastOutput2>')).toBe(false);
   });
