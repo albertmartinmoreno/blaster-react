@@ -15,19 +15,47 @@ function wholeContent(target: HTMLElement) {
   };
 }
 
-/** Draws an element with `html-to-image`, which is only downloaded on the first export. */
+/**
+ * The library copies the scroll position into the image, which in flex and grid elements cuts off the
+ * start and leaves the end blank. Scrolls to the start and returns the way back.
+ */
+function scrollToStart(target: HTMLElement) {
+  const { scrollLeft, scrollTop } = target;
+  // Nothing to undo, and an overlapping render must not record the start as the position to restore.
+  if (scrollLeft === 0 && scrollTop === 0) return () => {};
+  // Instant, so that `scroll-behavior: smooth` on the page does not delay it.
+  const scrollTo = (left: number, top: number) =>
+    target.scrollTo({ left, top, behavior: 'instant' });
+  scrollTo(0, 0);
+  return () => scrollTo(scrollLeft, scrollTop);
+}
+
+/**
+ * Draws an element with `html-to-image`, which is only downloaded on the first export.
+ *
+ * Web fonts are not embedded, because that means fetching them and the library makes no network
+ * requests. The library's own views hold no `<img>` and no CSS `url()`, so nothing else is fetched
+ * for them. To embed web fonts or external images, pass your own `ImageExporter` to
+ * `createBlastServices`.
+ */
 export const htmlToImageExporter: ImageExporter<HTMLElement> = {
   async render(target, format) {
     try {
       const { toBlob } = await import('html-to-image');
-      const blob = await toBlob(target, {
-        ...wholeContent(target),
-        type: `image/${format}`,
-        // JPEG has no transparency, so what is not painted would come out black.
-        ...(format === 'jpeg' && { backgroundColor: '#ffffff' }),
-      });
-      if (!blob) throw new Error('The browser produced no image');
-      return new Uint8Array(await blob.arrayBuffer());
+      const restoreScroll = scrollToStart(target);
+      try {
+        const blob = await toBlob(target, {
+          ...wholeContent(target),
+          skipFonts: true,
+          type: `image/${format}`,
+          // JPEG has no transparency, so what is not painted would come out black.
+          ...(format === 'jpeg' && { backgroundColor: '#ffffff' }),
+        });
+        if (!blob) throw new Error('The browser produced no image');
+        return new Uint8Array(await blob.arrayBuffer());
+      } finally {
+        restoreScroll();
+      }
     } catch (error) {
       throw new ExportError('Could not render the image', { cause: error });
     }

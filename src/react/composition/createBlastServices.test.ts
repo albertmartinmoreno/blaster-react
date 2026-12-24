@@ -92,10 +92,13 @@ describe('browserFileSaver', () => {
       throw cause;
     };
 
-    const saving = browserFileSaver.save({ name: 'a.csv', mimeType: 'text/csv', data: 'a' });
+    try {
+      const saving = browserFileSaver.save({ name: 'a.csv', mimeType: 'text/csv', data: 'a' });
 
-    await expect(saving).rejects.toBeInstanceOf(ExportError);
-    await expect(saving).rejects.toHaveProperty('cause', cause);
-    Reflect.deleteProperty(URL, 'createObjectURL');
+      await expect(saving).rejects.toBeInstanceOf(ExportError);
+      await expect(saving).rejects.toHaveProperty('cause', cause);
+    } finally {
+      Reflect.deleteProperty(URL, 'createObjectURL');
+    }
   });
 });

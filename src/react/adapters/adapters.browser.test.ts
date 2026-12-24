@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { commands } from 'vitest/browser';
+import { ExportError } from '../../core/index';
 import { browserFileSaver } from './browserFileSaver';
 import { htmlToImageExporter } from './htmlToImageExporter';
 
@@ -36,6 +37,7 @@ async function decode(data: Uint8Array, type: string) {
 
 const RED = [255, 0, 0, 255];
 const BLUE = [0, 0, 255, 255];
+const LIME = [0, 255, 0, 255];
 
 describe('htmlToImageExporter', () => {
   it.each([
@@ -79,18 +81,89 @@ describe('htmlToImageExporter', () => {
     expect(image.pixel(image.width - 2, 10)).toEqual(RED);
   });
 
-  it('renders content that overflows a scrolled element from its start to its end', async () => {
-    const scroller = mount('div', { width: '100px', overflow: 'auto', scrollbarWidth: 'none' });
-    const row = mount('div', { display: 'flex', width: '600px', height: '20px' }, scroller);
-    mount('div', { width: '10px', background: 'blue' }, row);
-    mount('div', { width: '10px', marginLeft: 'auto', background: 'red' }, row);
-    scroller.scrollLeft = 300;
+  /** A 100x10 scroller of 600x20 content, blue at its start and red at its end, scrolled away. */
+  function scrolled(display: 'block' | 'flex' | 'grid') {
+    const scroller = mount('div', {
+      display,
+      gridTemplateColumns: '10px 580px 10px',
+      width: '100px',
+      height: '10px',
+      overflow: 'auto',
+      scrollbarWidth: 'none',
+    });
+    const row =
+      display === 'block'
+        ? mount('div', { display: 'flex', width: '600px' }, scroller)
+        : scroller;
+    for (const [width, background] of [
+      [10, 'blue'],
+      [580, 'lime'],
+      [10, 'red'],
+    ] as const) {
+      mount('div', { flex: 'none', width: `${width}px`, height: '20px', background }, row);
+    }
+    scroller.scrollTo(300, 5);
+    return scroller;
+  }
 
-    const image = await decode(await htmlToImageExporter.render(scroller, 'png'), 'image/png');
+  it.each(['block', 'flex', 'grid'] as const)(
+    'renders all the content of a scrolled %s element and leaves it scrolled',
+    async (display) => {
+      const scroller = scrolled(display);
 
-    expect(image.width).toBe(scroller.scrollWidth * window.devicePixelRatio);
-    expect(image.pixel(2, 10)).toEqual(BLUE);
-    expect(image.pixel(image.width - 2, 10)).toEqual(RED);
+      const image = await decode(await htmlToImageExporter.render(scroller, 'png'), 'image/png');
+
+      expect(image.width).toBe(600 * window.devicePixelRatio);
+      expect(image.height).toBe(20 * window.devicePixelRatio);
+      expect(image.pixel(2, 2)).toEqual(BLUE);
+      expect(image.pixel(295, 10)).toEqual(LIME);
+      expect(image.pixel(598, 18)).toEqual(RED);
+      expect([scroller.scrollLeft, scroller.scrollTop]).toEqual([300, 5]);
+    },
+  );
+
+  it('restores the scroll position when rendering fails', async () => {
+    const scroller = scrolled('flex');
+    // A canvas that yields no blob is how a browser reports that it could not encode.
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => done(null));
+
+    await expect(htmlToImageExporter.render(scroller, 'png')).rejects.toBeInstanceOf(ExportError);
+
+    expect([scroller.scrollLeft, scroller.scrollTop]).toEqual([300, 5]);
+  });
+
+  it('keeps the scroll position when two renders of an element overlap', async () => {
+    const scroller = scrolled('flex');
+
+    await Promise.all([
+      htmlToImageExporter.render(scroller, 'png'),
+      htmlToImageExporter.render(scroller, 'jpeg'),
+    ]);
+
+    expect([scroller.scrollLeft, scroller.scrollTop]).toEqual([300, 5]);
+  });
+
+  it('makes no network request, even for a web font declared by the page', async () => {
+    const style = document.createElement('style');
+    style.textContent = `
+      @font-face { font-family: probe; src: url('${location.origin}/probe-font.woff2'); }
+    `;
+    document.head.append(style);
+    const div = mount('div', { fontFamily: 'probe', width: '40px', height: '20px' });
+    div.textContent = 'hit';
+    // Lets the browser's own request for the font finish before the spies are set.
+    await document.fonts.ready;
+    const fetched = vi.spyOn(window, 'fetch');
+    const requested = vi.spyOn(XMLHttpRequest.prototype, 'open');
+
+    try {
+      await htmlToImageExporter.render(div, 'png');
+    } finally {
+      style.remove();
+    }
+
+    expect(fetched).not.toHaveBeenCalled();
+    expect(requested).not.toHaveBeenCalled();
   });
 });
 
