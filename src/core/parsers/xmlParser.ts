@@ -1,0 +1,186 @@
+import type { BlastParser } from '../application/ports';
+import { BlastParseError } from '../domain/errors';
+import type { Hit, Hsp, Query } from '../domain/model';
+import { normalizeText } from './normalize';
+
+/** `makeblastdb` without `-parse_seqids` numbers the sequences. */
+const ORDINAL_ID = /^gnl\|BL_ORD_ID\|/;
+/** The accession BLAST makes up for the sequences of a `-subject` file. */
+const SUBJECT_ACCESSION = /^Subject_\d+$/;
+/** What BLAST writes as the definition of a sequence that has none. */
+const NO_DEFINITION = 'No definition line';
+/** The start of a further definition, when identical sequences are merged into one hit. */
+const MERGED_ID = / >([a-z]{2,3}\|\S+)/g;
+const ENTITY = /&(amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);/g;
+const NAMED_ENTITIES: Readonly<Record<string, string>> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+};
+
+function fail(message: string): never {
+  throw new BlastParseError(message, 'xml');
+}
+
+/**
+ * The content of every `<tag>` element, in order. Elements of one name never nest in BLAST XML,
+ * so opening and closing tags must alternate. A single pass keeps this linear on damaged input.
+ */
+function elements(xml: string, tag: string): string[] {
+  const tags = new RegExp(`<(/?)${tag}(?=[\\s/>])[^<>]*>`, 'g');
+  const contents: string[] = [];
+  let contentStart: number | undefined;
+  for (const match of xml.matchAll(tags)) {
+    if (match[1]) {
+      if (contentStart === undefined) fail(`Unexpected </${tag}>`);
+      contents.push(xml.slice(contentStart, match.index));
+      contentStart = undefined;
+    } else {
+      if (contentStart !== undefined) fail(`Unclosed <${tag}>`);
+      if (match[0].endsWith('/>')) contents.push('');
+      else contentStart = match.index + match[0].length;
+    }
+  }
+  if (contentStart !== undefined) fail(`Unclosed <${tag}>`);
+  return contents;
+}
+
+function decodeEntity(entity: string, name: string): string {
+  if (!name.startsWith('#')) return NAMED_ENTITIES[name] ?? entity;
+  const code = Number(name.startsWith('#x') ? `0${name.slice(1)}` : name.slice(1));
+  return code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+}
+
+/** The undecoded content of an element that holds other elements. */
+function container(xml: string, tag: string): string {
+  return elements(xml, tag)[0] ?? fail(`Missing <${tag}>`);
+}
+
+/** The decoded content of the first `<tag>` element, with its white space untouched. */
+function text(xml: string, tag: string): string | undefined {
+  return elements(xml, tag)[0]?.replace(ENTITY, decodeEntity);
+}
+
+function required(xml: string, tag: string): string {
+  return text(xml, tag) ?? fail(`Missing <${tag}>`);
+}
+
+function number(xml: string, tag: string): number {
+  const written = required(xml, tag).trim();
+  const value = Number(written);
+  if (written === '' || !Number.isFinite(value)) fail(`<${tag}> is not a number`);
+  return value;
+}
+
+function positive(xml: string, tag: string): number {
+  const value = number(xml, tag);
+  if (!(value > 0)) fail(`<${tag}> must be positive`);
+  return value;
+}
+
+/**
+ * The coordinates as the text report prints them: descending on a negative strand or frame.
+ * BLAST XML writes some of these ascending (translated queries) and others already descending
+ * (nucleotide subjects).
+ */
+function coordinates(hsp: string, side: 'query' | 'hit') {
+  const from = positive(hsp, `Hsp_${side}-from`);
+  const to = positive(hsp, `Hsp_${side}-to`);
+  const reversed = Number(text(hsp, `Hsp_${side}-frame`) ?? 0) < 0;
+  return reversed && from < to ? ([to, from] as const) : ([from, to] as const);
+}
+
+function parseHsp(hsp: string): Hsp {
+  const alignLength = positive(hsp, 'Hsp_align-len');
+  const aligned = (tag: string) => {
+    const sequence = required(hsp, tag);
+    if (sequence.length !== alignLength) fail(`<${tag}> does not match <Hsp_align-len>`);
+    return sequence;
+  };
+  const identities = number(hsp, 'Hsp_identity');
+  const [queryStart, queryEnd] = coordinates(hsp, 'query');
+  const [subjectStart, subjectEnd] = coordinates(hsp, 'hit');
+  return {
+    score: number(hsp, 'Hsp_bit-score'),
+    eValue: number(hsp, 'Hsp_evalue'),
+    identities,
+    // Both are optional in the DTD.
+    positives: text(hsp, 'Hsp_positive') === undefined ? identities : number(hsp, 'Hsp_positive'),
+    gaps: text(hsp, 'Hsp_gaps') === undefined ? 0 : number(hsp, 'Hsp_gaps'),
+    alignLength,
+    queryStart,
+    queryEnd,
+    subjectStart,
+    subjectEnd,
+    querySeq: aligned('Hsp_qseq'),
+    midline: aligned('Hsp_midline'),
+    subjectSeq: aligned('Hsp_hseq'),
+  };
+}
+
+/** A sequence id as the text report prints it: `gi|1|ref|NP_1.1|` appears as `NP_1.1`. */
+function printedId(id: string): string {
+  const parts = id.replace(/^gi\|\d+\|(?=.)/, '').split('|');
+  const [type, first = '', second = '', third = ''] = parts;
+  if (type === 'gnl') return `${first}:${second}`;
+  if (type === 'pdb') return `${first}_${second}`;
+  if (type === 'pat') return `${first}${second}_${third}`;
+  // `pir||NAME` and `prf||NAME` have no accession, and a bare `gi|1` has nothing else.
+  return type === 'gi' || !first ? id : first;
+}
+
+/** The id and description that the text report shows on the hit's `>` line. */
+function hitName(hit: string) {
+  const id = required(hit, 'Hit_id').trim();
+  const definition = required(hit, 'Hit_def').trim();
+  // Without a database of parsed ids, `Hit_def` already holds the whole line.
+  const whole = ORDINAL_ID.test(id) || SUBJECT_ACCESSION.test(text(hit, 'Hit_accession') ?? '');
+  let description = definition;
+  if (!whole) {
+    const title =
+      definition === NO_DEFINITION
+        ? ''
+        : definition.replace(MERGED_ID, (_, other: string) => ` ${printedId(other)}`);
+    description = `${printedId(id)} ${title}`.trim();
+  }
+  return { id: description.split(/\s+/)[0] ?? '', description };
+}
+
+function parseHit(hit: string): Hit {
+  const hsps = elements(hit, 'Hsp').map(parseHsp);
+  if (hsps.length === 0) fail('Hit without alignments');
+  return { ...hitName(hit), length: positive(hit, 'Hit_len'), hsps };
+}
+
+function parseQuery(iteration: string): Query {
+  const description = required(iteration, 'Iteration_query-def').trim();
+  return {
+    id: description.split(/\s+/)[0] ?? '',
+    description,
+    length: positive(iteration, 'Iteration_query-len'),
+    // A query without hits still has the element, empty.
+    hits: elements(container(iteration, 'Iteration_hits'), 'Hit').map(parseHit),
+  };
+}
+
+function canParse(text: string): boolean {
+  return text.includes('<BlastOutput');
+}
+
+/** Parser for the XML report (`-outfmt 5`). */
+export const xmlParser: BlastParser = {
+  format: 'xml',
+
+  canParse,
+
+  parse(text) {
+    const report = normalizeText(text);
+    if (!canParse(report)) fail('Not a BLAST XML report');
+    const root = container(report, 'BlastOutput');
+    const queries = elements(root, 'Iteration').map(parseQuery);
+    if (queries.length === 0) fail('No <Iteration> found');
+    return { queries };
+  },
+};

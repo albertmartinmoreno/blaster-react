@@ -1,51 +1,10 @@
-import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BlastParseError } from '../domain/errors';
-import type { Query } from '../domain/model';
-import { summarizeHit } from '../domain/summary';
+import { generated, read, runs as textRuns, tableComparison } from './testSupport';
 import { textParser } from './textParser';
 
-const fixtures = new URL('../../../fixtures/', import.meta.url);
-const read = (path: string) => readFileSync(new URL(path, fixtures), 'utf8');
-const generated = readdirSync(new URL('generated/', fixtures));
-const textRuns = generated.filter((f) => f.endsWith('.txt')).map((f) => f.slice(0, -4));
 const basic = read('generated/blastp-basic.txt');
 const parseRun = (run: string) => textParser.parse(read(`generated/${run}.txt`));
-
-type GoldenRow = {
-  description: string;
-  maxScore: string;
-  totalScore: string;
-  queryCover: string;
-  eValue: string;
-  identities: string;
-};
-type Golden = { queries: { length: number; rows: GoldenRow[] }[] };
-
-const golden = (run: string): Golden =>
-  JSON.parse(read(`golden/${run === 'blastp-no-hits' ? run : `${run}.text`}.json`));
-
-const rows = (query: Query) =>
-  query.hits.map((hit) => {
-    const summary = summarizeHit(hit, query.length);
-    return {
-      description: hit.description,
-      maxScore: summary.maxScore,
-      totalScore: Number(summary.totalScore.toFixed(1)),
-      queryCover: summary.queryCover,
-      eValue: summary.eValue,
-      identities: summary.identityPercent,
-    };
-  });
-
-const numeric = (row: GoldenRow) => ({
-  description: row.description,
-  maxScore: Number(row.maxScore),
-  totalScore: Number(row.totalScore),
-  queryCover: Number(row.queryCover.replace('%', '')),
-  eValue: Number(row.eValue),
-  identities: Number(row.identities.replace('%', '')),
-});
 
 const withExpect = (value: string) =>
   textParser.parse(basic.replace('Expect = 0.0,', `Expect = ${value},`)).queries[0]?.hits[0]
@@ -84,10 +43,8 @@ describe('textParser.parse', () => {
   });
 
   it.each(textRuns)('gives the upstream table rows for %s', (run) => {
-    const { queries } = parseRun(run);
-    expect(queries.map((q) => ({ length: q.length, rows: rows(q) }))).toEqual(
-      golden(run).queries.map((q) => ({ length: q.length, rows: q.rows.map(numeric) })),
-    );
+    const { actual, expected } = tableComparison(textParser, run, 'txt');
+    expect(actual).toEqual(expected);
   });
 
   it.each(textRuns)('gives equal-length alignment strings for %s', (run) => {

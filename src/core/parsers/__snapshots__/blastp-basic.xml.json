@@ -1,0 +1,166 @@
+{
+  "queries": [
+    {
+      "id": "pq_basic",
+      "description": "pq_basic synthetic 280 aa query",
+      "length": 280,
+      "hits": [
+        {
+          "id": "ps_close",
+          "description": "ps_close close homolog",
+          "length": 280,
+          "hsps": [
+            {
+              "score": 499.204,
+              "eValue": 0,
+              "identities": 246,
+              "positives": 250,
+              "gaps": 0,
+              "alignLength": 280,
+              "queryStart": 1,
+              "queryEnd": 280,
+              "subjectStart": 1,
+              "subjectEnd": 280,
+              "querySeq": "DINNADSYKFFMHERALCCVVRAANNMWFQHQVSEPDWVVETVDTYQQVMCMDACFPQPSTCSIVWLSSKTWYETPPLAARVKLWYSGVLASWFGWDRGISDKALGKYYYMPHSCMQDPPWDHGCMSMGIKQCLHQHVNGECNCSWESICGETEEHFTPNIDTQMFFTRQWCCLHNCSCCRSHNMFTEVRMVTPDTSRMFECHMSSIMRGYGFVILSQCFCYWMSKGHTQHYNGNHPNFPWSKFHVFMIQAWIDDICLWDPICRDHISFKKIISGMHVLL",
+              "midline": "DINNADSYKF MHERALCCVVRAANNMWFQHQVSEPDWVVETVDTYQQVMCMDA  PQPSTCSIVWLSSKT +ETPPLAARVKLWY GVL SWFGWD GISDKALGKYY+ PHSC QDPPWDHGCM M IKQCLH HVN EC CS +SICG TEE  TPN DTQMFFTRQ CCLHNCSC RSHNMFTEVRMV PDTS MFECHM SIMRGY FVILSQCF YWMSKGHTQHYNGNHPNFPWSKFHVFMI AWIDDICLW  ICRDHI+FKKIISG HVLL",
+              "subjectSeq": "DINNADSYKFGMHERALCCVVRAANNMWFQHQVSEPDWVVETVDTYQQVMCMDAVIPQPSTCSIVWLSSKTTFETPPLAARVKLWYQGVLESWFGWDDGISDKALGKYYWEPHSCHQDPPWDHGCMKMWIKQCLHFHVNMECMCSEDSICGWTEEMCTPNCDTQMFFTRQVCCLHNCSCLRSHNMFTEVRMVGPDTSSMFECHMDSIMRGYDFVILSQCFPYWMSKGHTQHYNGNHPNFPWSKFHVFMIHAWIDDICLWQGICRDHITFKKIISGGHVLL"
+            }
+          ]
+        },
+        {
+          "id": "ps_gapped",
+          "description": "ps_gapped distant homolog with deletions and an insertion",
+          "length": 279,
+          "hsps": [
+            {
+              "score": 284.263,
+              "eValue": 3.25796e-100,
+              "identities": 168,
+              "positives": 178,
+              "gaps": 15,
+              "alignLength": 281,
+              "queryStart": 3,
+              "queryEnd": 276,
+              "subjectStart": 3,
+              "subjectEnd": 275,
+              "querySeq": "NNADSYKFFMHERALCCVVRAANNMWFQHQVSEPDWVVETVDTYQQVMCMDACFPQPSTCSIVWLSSKTWYETPPLAARVKLWYSGVLASWFGWDRGISDKALGKYYYMPHSCMQDPPWDHGCMSMGIKQCLH-------QHVNGECNCSWESICGETEEHFTPNIDTQMFFTRQWCCLHNCSCCRSHNMFTEVRMVTPDTSRMFECHMSSIMRGYGFVILSQCFCYWMSKGHTQHYNGNHPNFPWSKFHVFMIQAWIDDICLWDPICRDHISFKKIISGM",
+              "midline": "NNADSYKFFMHE   CCVV A N+ W Q  VS PD  VE+  TY QVM MDA F   STCS VW +SK     PP  AR  L+Y+ V   W  WDR ISDK    Y YMPHS  +DPPWDHGCM  GIKQCLH       QHV G  N S +SICG T E FTPN  TQ  +  QWC LHNCSCCRSHNM   V MV PDTSRM +  M SIMR Y  VIL Q  CYWMSKG   H NG HPN  WSK HVFM Q  ID+ICLWD   RDH  FK  I GM",
+              "subjectSeq": "NNADSYKFFMHECLRCCVVWAFNDDWTQRDVSYPDDWVESSITYYQVMLMDASFKIWSTCSFVWTASK-----PPDRARQYLFYNWVEMWWSMWDRWISDKTCDLYKYMPHSKEKDPPWDHGCMECGIKQCLHGSGSGSGQHVFGNVNYSCKSICGVTNEDFTPNDATQEGWMEQWCNLHNCSCCRSHNM---VPMVQPDTSRMGKRFMHSIMRRYCRVILPQLGCYWMSKGEDWHTNGLHPNDTWSKEHVFMDQGEIDNICLWDSYIRDHAMFKLHIIGM"
+            }
+          ]
+        },
+        {
+          "id": "ps_domains",
+          "description": "ps_domains both ends of the query around an unrelated linker synthetic construct with a deliberately long definition line that BLAST has to wrap over several lines in its pairwise text report",
+          "length": 340,
+          "hsps": [
+            {
+              "score": 164.851,
+              "eValue": 7.11866e-53,
+              "identities": 88,
+              "positives": 96,
+              "gaps": 12,
+              "alignLength": 128,
+              "queryStart": 1,
+              "queryEnd": 117,
+              "subjectStart": 1,
+              "subjectEnd": 127,
+              "querySeq": "DINNADSYKFFMHERALCCVVRAANNMWFQHQVSEPDWVVETVDTYQQVMCMDACFPQPSTCSIVWLSSKTWYETPPLAARVKLWYSGVLA--SWFGWDR---------GISDKALGKYYYMPHSCMQ",
+              "midline": "DI+NADSYKFF HE ALCC VRAANNMWFQHQVS PDWV ETVDTYQQVMCMDACFPQPSTCSIVWLSSK WYETPPLAARVKLW  G L   SW G D+         G  +  L +++Y+   C+ ",
+              "subjectSeq": "DIDNADSYKFFDHEVALCCPVRAANNMWFQHQVSVPDWVCETVDTYQQVMCMDACFPQPSTCSIVWLSSKGWYETPPLAARVKLWPYGTLPHNSW-GPDQYFFACEPCMGSKENPLFQFFYIFAECLH"
+            },
+            {
+              "score": 139.043,
+              "eValue": 5.26751e-43,
+              "identities": 71,
+              "positives": 76,
+              "gaps": 0,
+              "alignLength": 100,
+              "queryStart": 181,
+              "queryEnd": 280,
+              "subjectStart": 241,
+              "subjectEnd": 340,
+              "querySeq": "RSHNMFTEVRMVTPDTSRMFECHMSSIMRGYGFVILSQCFCYWMSKGHTQHYNGNHPNFPWSKFHVFMIQAWIDDICLWDPICRDHISFKKIISGMHVLL",
+              "midline": " S+ MFTEV MVTPDTS  FE HM SI+R YG  ILS   C  M+KG T +YNGN+PNFPW  FHVFMI AWIDDI L DPICRDH SFK IISGMHVLL",
+              "subjectSeq": "ESNVMFTEVCMVTPDTSTNFEGHMGSIVRKYGTAILSPVVCGTMTKGRTDNYNGNNPNFPWPYFHVFMIMAWIDDITLRDPICRDHRSFKSIISGMHVLL"
+            },
+            {
+              "score": 15.0086,
+              "eValue": 8.13194,
+              "identities": 9,
+              "positives": 17,
+              "gaps": 2,
+              "alignLength": 36,
+              "queryStart": 160,
+              "queryEnd": 195,
+              "subjectStart": 4,
+              "subjectEnd": 37,
+              "querySeq": "NIDTQMFFTRQWCCLHNCSCCRSHNMFTEVRMVTPD",
+              "midline": "N D+  FF  +      C    ++NM+ + ++  PD",
+              "subjectSeq": "NADSYKFFDHEVALC--CPVRAANNMWFQHQVSVPD"
+            }
+          ]
+        },
+        {
+          "id": "ps_fragment",
+          "description": "ps_fragment short internal fragment",
+          "length": 100,
+          "hsps": [
+            {
+              "score": 73.1738,
+              "eValue": 1.5629e-20,
+              "identities": 32,
+              "positives": 35,
+              "gaps": 0,
+              "alignLength": 39,
+              "queryStart": 102,
+              "queryEnd": 140,
+              "subjectStart": 32,
+              "subjectEnd": 70,
+              "querySeq": "DKALGKYYYMPHSCMQDPPWDHGCMSMGIKQCLHQHVNG",
+              "midline": "DKALGKYYYMP +CMQDPP DHGCMSM IKQ +HQH+NG",
+              "subjectSeq": "DKALGKYYYMPRACMQDPPLDHGCMSMYIKQLVHQHMNG"
+            }
+          ]
+        },
+        {
+          "id": "ps_decoy",
+          "description": "ps_decoy unrelated sequence",
+          "length": 200,
+          "hsps": [
+            {
+              "score": 15.779,
+              "eValue": 4.31652,
+              "identities": 4,
+              "positives": 6,
+              "gaps": 0,
+              "alignLength": 9,
+              "queryStart": 30,
+              "queryEnd": 38,
+              "subjectStart": 155,
+              "subjectEnd": 163,
+              "querySeq": "QHQVSEPDW",
+              "midline": "QH + +P W",
+              "subjectSeq": "QHYIRDPGW"
+            },
+            {
+              "score": 15.3938,
+              "eValue": 5.7911,
+              "identities": 5,
+              "positives": 6,
+              "gaps": 0,
+              "alignLength": 9,
+              "queryStart": 51,
+              "queryEnd": 59,
+              "subjectStart": 26,
+              "subjectEnd": 34,
+              "querySeq": "CMDACFPQP",
+              "midline": "CM A FP+ ",
+              "subjectSeq": "CMIAAFPKA"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

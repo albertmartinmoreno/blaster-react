@@ -16,3 +16,4 @@ export { summarizeHit } from './domain/summary';
 export type { HitSummary } from './domain/summary';
 export { normalizeText } from './parsers/normalize';
 export { textParser } from './parsers/textParser';
+export { xmlParser } from './parsers/xmlParser';

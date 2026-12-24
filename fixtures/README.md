@@ -71,6 +71,21 @@ numbers differ, because upstream shows each report's own precision:
 
 The text `totalScore` can therefore differ from the XML one by more than rounding its last digit.
 
+### What the two parsers give
+
+`textParser` and `xmlParser` each emit the numbers at their own report's precision, as upstream's
+table does: `Hsp.score` is the rounded bit score from text and `Hsp_bit-score` (not the raw
+`Hsp_score`) from XML. Everything else is the same, with two consequences of BLAST's own output:
+
+- The text report rounds e-values, to one significant digit below 0.0009 (`2e-80` for
+  `1.5629e-80`), so the two can differ by tens of percent.
+- XML coordinates are reoriented to the ones the text report prints: `start > end` on a negative
+  strand or frame.
+
+The parsers can also differ where BLAST itself writes different things: an untitled protein in a
+database built with `-parse_seqids` is `unnamed protein product` in text and untitled in XML, and
+filtered residues of a `tblastx` query are lowercase in text and `X` in XML.
+
 ### Upstream behavior worth knowing
 
 - `maxScore`, `eValue` and `identities` are those of the first HSP of the hit.
