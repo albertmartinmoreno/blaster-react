@@ -16,7 +16,7 @@ const HSP_START = /^ ?Score\s*=/;
 const LENGTH = /^\s*Length\s*=\s*([\d,]+)\s*$/;
 /** Lines that cannot belong to a definition, so its `Length=` line is missing. */
 const PAST_HEADER = /^(>|Query=|Sequences producing|\*{5}| ?Score\s*=)/;
-const NO_HITS = /\*+ No hits found \*+/;
+const NO_HITS = /\*{5} No hits found \*{5}/;
 const ALIGNMENT_ROW = /^(Query|Sbjct)(?=[:\s])/;
 /** A row made only of gaps has no coordinates. */
 const ROW = /^(?:Query|Sbjct):?\s+(?:(\d+)\s+([A-Za-z*-]+)\s+(\d+)|(-+))\s*$/;
@@ -88,9 +88,28 @@ function parseRow(line: string, lineNumber: number) {
   const sequence = residues ?? gapsOnly ?? '';
   return {
     sequence,
-    column: line.indexOf(sequence),
+    // Only the end coordinate follows the sequence; its letters may also occur in "Query".
+    column: line.lastIndexOf(sequence),
     start: start === undefined ? undefined : Number(start),
     end: end === undefined ? undefined : Number(end),
+  };
+}
+
+/**
+ * Checks each row's coordinates against its residues, so that a cut or damaged number is not read
+ * as a position. One side of an HSP counts 1 position per residue, or 3 if it was translated,
+ * which only an HSP with a `Frame` line can have been.
+ */
+function coordinateCheck(translated: boolean) {
+  let positions: number | undefined;
+  return ({ sequence, start, end }: ReturnType<typeof parseRow>, lineNumber: number) => {
+    if (start === undefined || end === undefined) return;
+    const residues = sequence.replaceAll('-', '').length;
+    const span = Math.abs(end - start) + 1;
+    positions ??= translated && span === 3 * residues ? 3 : 1;
+    if (span !== positions * residues) {
+      fail('Alignment coordinates do not match the residues', lineNumber);
+    }
   };
 }
 
@@ -103,6 +122,9 @@ function parseAlignment({ lines, firstLine }: Section) {
   let queryEnd: number | undefined;
   let subjectStart: number | undefined;
   let subjectEnd: number | undefined;
+  const translated = lines.some((line) => /^ ?Frame\s*=/.test(line));
+  const checkQuery = coordinateCheck(translated);
+  const checkSubject = coordinateCheck(translated);
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] ?? '';
@@ -115,6 +137,8 @@ function parseAlignment({ lines, firstLine }: Section) {
     const subject = parseRow(subjectLine, firstLine + i + 2);
     const width = query.sequence.length;
     if (subject.sequence.length !== width) fail('Uneven alignment block', firstLine + i);
+    checkQuery(query, firstLine + i);
+    checkSubject(subject, firstLine + i + 2);
 
     querySeq += query.sequence;
     subjectSeq += subject.sequence;

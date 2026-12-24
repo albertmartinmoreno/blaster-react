@@ -212,6 +212,65 @@ describe('textParser.parse', () => {
     expect(failure(text).message).toMatch(/length/i);
   });
 
+  it('keeps the midline of a block whose residues also occur in the word "Query"', () => {
+    const text = [
+      'Query= q',
+      '',
+      'Length=5',
+      '',
+      '>s subject',
+      'Length=5',
+      '',
+      ' Score = 10.0 bits (20),  Expect = 1.0',
+      ' Identities = 5/5 (100%), Positives = 5/5 (100%), Gaps = 0/5 (0%)',
+      '',
+      'Query  1  ACDE  4',
+      '          ACDE',
+      'Sbjct  1  ACDE  4',
+      '',
+      'Query  5  Q  5',
+      '          Q',
+      'Sbjct  5  Q  5',
+      '',
+    ].join('\n');
+    expect(textParser.parse(text).queries[0]?.hits[0]?.hsps[0]?.midline).toBe('ACDEQ');
+  });
+
+  it.each([
+    ['blastp subject', basic, /^(Sbjct {2}241 .* 28)0$/m],
+    ['blastx subject', read('generated/blastx-basic.txt'), /^(Sbjct {2}181 .* 20)0$/m],
+    ['blastx query', read('generated/blastx-basic.txt'), /^(Query {2}566 .* 62)5$/m],
+  ])('rejects a cut %s coordinate', (_name, report, row) => {
+    const match = row.exec(report);
+    expect(match).not.toBeNull();
+    const before = report.slice(0, match?.index);
+    const cutLine = before.split('\n').length;
+    // The row loses its last digit; the rest of the report is untouched.
+    const error = failure(report.replace(row, '$1'));
+    expect(error.format).toBe('text');
+    expect(error.line).toBe(cutLine);
+  });
+
+  it('rejects a report that ends inside its last coordinate', () => {
+    const match = /^Sbjct {2}241 .* 28/m.exec(basic);
+    expect(match).not.toBeNull();
+    const truncated = basic.slice(0, (match?.index ?? 0) + (match?.[0].length ?? 0));
+    expect(failure(truncated).message).toMatch(/coordinates/i);
+  });
+
+  it('allows three bases per residue only where a frame is reported', () => {
+    const tripled = basic.replace(/^(Query {2}1 .*) 60$/m, '$1 180');
+    expect(tripled).not.toBe(basic);
+    expect(failure(tripled).message).toMatch(/coordinates/i);
+  });
+
+  it('handles a huge run of asterisks quickly', () => {
+    const text = `Query= q\n\nLength=8\n\n${'*'.repeat(2 * 1024 * 1024)}\n`;
+    const start = performance.now();
+    expect(() => textParser.parse(text)).toThrow(BlastParseError);
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
   it('rejects text without a query', () => {
     expect(failure('nothing to see').format).toBe('text');
   });
