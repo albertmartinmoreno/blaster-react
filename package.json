@@ -25,7 +25,7 @@
   },
   "scripts": {
     "dev": "vite demo",
-    "typecheck": "tsc -p tsconfig.core.json && tsc -p tsconfig.react.json",
+    "typecheck": "tsc -p tsconfig.core.json && tsc -p tsconfig.core-test.json && tsc -p tsconfig.react.json",
     "lint": "eslint .",
     "test": "vitest run --project core --project react",
     "test:browser": "vitest run --project browser --passWithNoTests",

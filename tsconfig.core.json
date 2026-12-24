@@ -2,7 +2,13 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "lib": ["ES2022"],
-    "types": ["node"]
+    "types": []
   },
-  "include": ["src/core"]
+  "include": ["src/core"],
+  "exclude": [
+    "src/core/**/*.test.ts",
+    "src/core/**/testFakes.ts",
+    "src/core/**/testSupport.ts",
+    "src/core/**/parserContract.ts"
+  ]
 }

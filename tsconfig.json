@@ -11,5 +11,5 @@
     "noEmit": true
   },
   "files": [],
-  "references": [{ "path": "./tsconfig.core.json" }, { "path": "./tsconfig.react.json" }]
+  "references": [{ "path": "./tsconfig.core.json" }, { "path": "./tsconfig.core-test.json" }, { "path": "./tsconfig.react.json" }]
 }
