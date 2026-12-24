@@ -306,6 +306,10 @@ Known limits:
   (`-outfmt 14` and `16`) are unsupported or untested.
 - A text report cut off cleanly between two hits is read without an error: the format gives no way
   to tell.
+- With `-parse_deflines`, the XML report cannot say everything the text report does: a query whose
+  own id reads `Query_1` is named by its definition, a definition that is literally `unnamed protein
+  product` counts as none, and a query with an empty definition line is `Query_1` in text but
+  `unnamed protein product` in XML.
 - Meant for inputs up to about 5 MB. Parsing runs on the main thread and the views are not
   virtualized.
 - Scores and E values come at the precision each format prints them with, so the text and XML reports

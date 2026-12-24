@@ -59,3 +59,5 @@ run blastx-basic          blastx prot
 out=$regression run blastp-gt-query-title blastp prot
 # Without -parse_seqids the titles of merged entries stay whole, " >" included.
 out=$regression seqids= run blastp-gt-subject-title blastp prot
+# -parse_deflines puts the XML query id in <Iteration_query-ID>, apart from the definition.
+out=$regression run blastp-parse-deflines blastp prot -parse_deflines -evalue 1e-5

@@ -9,6 +9,10 @@ const ORDINAL_ID = /^gnl\|BL_ORD_ID\|/;
 const SUBJECT_ACCESSION = /^Subject_\d+$/;
 /** What BLAST writes as the definition of a sequence that has none. */
 const NO_DEFINITION = 'No definition line';
+/** What BLAST writes instead for a query without one, when it parses the query's id. */
+const UNNAMED = 'unnamed protein product';
+/** The `<Iteration_query-ID>` of a query whose id BLAST did not parse. */
+const QUERY_NUMBER = /^Query_\d+$/;
 /** The start of a further definition, when identical sequences are merged into one hit. */
 const MERGED_ID = / >([a-z]{2,3}\|\S+)/g;
 /** How BLAST writes a count or a coordinate, and a score or an e-value: none is ever negative. */
@@ -171,11 +175,24 @@ function parseHits(iteration: string): Hit[] {
   return [];
 }
 
+/**
+ * The id and description that the text report shows on the `Query=` line. With `-parse_deflines` the
+ * id is apart from the definition; unlike a hit's, it is already written as the text report prints
+ * it, and the ids of merged definitions are left alone.
+ */
+function queryName(iteration: string) {
+  const id = text(iteration, 'Iteration_query-ID')?.trim() ?? '';
+  let description = required(iteration, 'Iteration_query-def').trim();
+  if (id && !QUERY_NUMBER.test(id)) {
+    const title = description === NO_DEFINITION || description === UNNAMED ? '' : description;
+    description = `${id} ${title}`.trim();
+  }
+  return { id: description.split(/\s+/)[0] ?? '', description };
+}
+
 function parseQuery(iteration: string): Query {
-  const description = required(iteration, 'Iteration_query-def').trim();
   return {
-    id: description.split(/\s+/)[0] ?? '',
-    description,
+    ...queryName(iteration),
     length: positive(iteration, 'Iteration_query-len'),
     hits: parseHits(iteration),
   };

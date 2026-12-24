@@ -45,3 +45,17 @@ describe('a title that wraps before " >"', () => {
     ]);
   });
 });
+
+describe('a search run with -parse_deflines', () => {
+  it('takes the query ids from <Iteration_query-ID> in XML, as the text report shows them', () => {
+    const queries = bothFormats('blastp-parse-deflines');
+    expect(queries.map(({ id, description, length }) => [id, description, length])).toEqual([
+      ['pdl_bare', 'pdl_bare', 150],
+      ['pdl_nohit', 'pdl_nohit just random', 120],
+    ]);
+    expect(queries.map((q) => q.hits.map((hit) => hit.id))).toEqual([
+      ['pdl_close', 'pdl_far'],
+      [],
+    ]);
+  });
+});

@@ -167,6 +167,27 @@ describe('xmlParser.parse', () => {
     });
   });
 
+  const queryNamed = (id: string | undefined, definition: string) => {
+    const report = damaged(
+      /<Iteration_query-ID>.*\n(.*)<Iteration_query-def>.*</,
+      `${id === undefined ? '' : `<Iteration_query-ID>${id}</Iteration_query-ID>\n`}$1<Iteration_query-def>${definition}<`,
+    );
+    const query = xmlParser.parse(report).queries[0];
+    return [query?.id, query?.description];
+  };
+
+  it.each([
+    ['a numbered placeholder', 'Query_1', 'sp|P1|X a title', 'sp|P1|X', 'sp|P1|X a title'],
+    ['no id element', undefined, 'q7 a title', 'q7', 'q7 a title'],
+    ['a parsed id', 'q7', 'a title', 'q7', 'q7 a title'],
+    ['a parsed id without a definition line', 'q7', 'No definition line', 'q7', 'q7'],
+    ['a parsed id with an unnamed definition', 'q7', 'unnamed protein product', 'q7', 'q7'],
+    // The text report leaves these as they are on the `Query=` line, unlike on a `>` line.
+    ['merged definitions', 'q7', 'one &gt;gb|AAB00001.1| two', 'q7', 'q7 one >gb|AAB00001.1| two'],
+  ])('names a query with %s', (_name, id, definition, expectedId, description) => {
+    expect(queryNamed(id, definition)).toEqual([expectedId, description]);
+  });
+
   it('swaps the query coordinates of a negative frame', () => {
     const hsps = parseRun('blastx-basic').queries[0]?.hits.flatMap((hit) => hit.hsps) ?? [];
     expect(hsps.map((h) => [h.queryStart, h.queryEnd])).toContainEqual([528, 424]);

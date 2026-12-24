@@ -43,6 +43,7 @@ inputs are in `src/`, synthetic like the others.
 | ------------------------- | ------- | --------------------------------------------------------------------- |
 | `blastp-gt-query-title`   | blastp  | a query title that wraps onto a line starting with `>`                |
 | `blastp-gt-subject-title` | blastp  | the same in subject titles, in several hits                           |
+| `blastp-parse-deflines`   | blastp  | `-parse_deflines` (and `-evalue 1e-5`): a query without a description |
 
 `blastp-gt-subject-title` is built without `-parse_seqids`, which keeps the titles of merged entries
 whole, `>` included.
