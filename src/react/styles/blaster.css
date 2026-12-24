@@ -90,3 +90,93 @@
 .blaster-graphic-detail {
   min-height: 1.5em;
 }
+
+.blaster-table {
+  min-width: 0;
+}
+
+.blaster-table-scroll {
+  overflow-x: auto;
+}
+
+/* What is exported: as wide as the table, so that it never scrolls itself. */
+.blaster-table-content {
+  min-width: min-content;
+  color: var(--blaster-text, #1f2933);
+}
+
+.blaster-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.blaster-table th,
+.blaster-table td {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--blaster-border, #767676);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.blaster-table th:first-child,
+.blaster-table .blaster-table-description {
+  text-align: left;
+}
+
+.blaster-table th button,
+.blaster-table td button {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.blaster-table th button {
+  font-weight: bold;
+}
+
+.blaster-table th[aria-sort='ascending'] button::after {
+  content: ' \25B2';
+}
+
+.blaster-table th[aria-sort='descending'] button::after {
+  content: ' \25BC';
+}
+
+/* Long descriptions wrap rather than being cut off, so that an exported image holds all of them. */
+.blaster-table .blaster-table-description {
+  white-space: normal;
+}
+
+.blaster-table .blaster-table-description button {
+  display: block;
+  min-width: 12rem;
+  text-align: left;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.blaster-table tbody tr:hover {
+  background: var(--blaster-hover, rgb(127 127 127 / 0.15));
+}
+
+/* A bar and bold text mark the selected row without relying on colour. */
+.blaster-table tr[aria-selected='true'] {
+  font-weight: bold;
+}
+
+.blaster-table tr[aria-selected='true'] td:first-child {
+  box-shadow: inset 4px 0 0 currentColor;
+}
+
+.blaster-table button:focus-visible {
+  outline: 2px solid var(--blaster-focus, #1a5fb4);
+  outline-offset: 1px;
+}
+
+.blaster-table-empty {
+  text-align: center;
+}
