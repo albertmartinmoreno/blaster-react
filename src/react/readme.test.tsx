@@ -98,8 +98,8 @@ describe('the README examples', () => {
     });
 
     afterEach(() => {
-      // The saver releases the URL later: run that while there is still something to call.
-      vi.runOnlyPendingTimers();
+      // The saver releases the URL later, on a fake timer: going back to the real ones drops it, so
+      // nothing is left to call the stubs. Safe also when the test failed before faking them.
       vi.useRealTimers();
       Reflect.deleteProperty(URL, 'createObjectURL');
       Reflect.deleteProperty(URL, 'revokeObjectURL');
