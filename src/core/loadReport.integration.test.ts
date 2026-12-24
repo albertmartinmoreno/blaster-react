@@ -17,6 +17,9 @@ describe('loadReport with the real parsers', () => {
   it.each([
     ['a PNG', new TextDecoder().decode(png)],
     ['a ZIP header', new TextDecoder().decode(zip)],
+    // BLAST XML2 (`-outfmt 14` and `16`), another schema altogether.
+    ['BLAST XML2', '<?xml version="1.0"?>\n<BlastOutput2\nxmlns="http://www.ncbi.nlm.nih.gov">\n'],
+    ['BLAST XML2 without a declaration', '<BlastOutput2></BlastOutput2>'],
     ['a FASTA file', '>sp|P69905|HBA_HUMAN Hemoglobin\nMVLSPADKTNVKAAWGKVGAHAGEY\n'],
   ])('rejects %s as an unsupported format', (_, text) => {
     expect(() => loadReport(text, { parsers })).toThrow(UnsupportedFormatError);

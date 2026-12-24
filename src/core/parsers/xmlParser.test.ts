@@ -84,6 +84,10 @@ describe('xmlParser.parse', () => {
     expect(xmlParser.parse(report).queries).toEqual([{ ...first, hits: [] }, second]);
   });
 
+  it('does not claim BLAST XML2', () => {
+    expect(xmlParser.canParse('<?xml version="1.0"?>\n<BlastOutput2>')).toBe(false);
+  });
+
   it('decodes XML entities', () => {
     const report = damaged(
       '<Hit_def>close homolog</Hit_def>',

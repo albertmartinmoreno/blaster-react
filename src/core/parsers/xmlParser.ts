@@ -172,7 +172,8 @@ function parseQuery(iteration: string): Query {
 }
 
 function canParse(text: string): boolean {
-  return text.includes('<BlastOutput');
+  // `<BlastOutput2` is BLAST XML2, another schema, which is not supported.
+  return /<BlastOutput(?!2)/.test(text);
 }
 
 /** The queries of one `<BlastOutput>` document. */
