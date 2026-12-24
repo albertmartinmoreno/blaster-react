@@ -4,6 +4,7 @@
  */
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import * as core from 'blaster-react/core';
 import { toBlob } from 'html-to-image';
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -53,6 +54,14 @@ describe('the README', () => {
     expect(variables(stylesheet)).toEqual(
       expect.arrayContaining(variables(examples.get('examples/theme.css')!)),
     );
+  });
+
+  it('documents every value that blaster-react/core exports', () => {
+    const names = Object.keys(core);
+
+    expect(names.length).toBeGreaterThan(20);
+    expect(names.filter((name) => !new RegExp(`\\b${name}\\b`).test(readme))).toEqual([]);
+    expect(readme).toContain('BlastServiceOverrides');
   });
 });
 

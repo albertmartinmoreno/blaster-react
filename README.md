@@ -4,8 +4,8 @@ React components for viewing BLAST results: a graphic of the hits along the quer
 of their scores, and the alignment of each one, residue by residue. It is a rewrite in TypeScript and
 React of [BlasterJS](https://github.com/sing-group/biojs-vis-blasterjs) by the SING group.
 
-- Reads BLAST+ pairwise text (`-outfmt 0`) and XML (`-outfmt 5`) in the browser. No server, no
-  network requests: the report never leaves the page.
+- Reads BLAST+ pairwise text (`-outfmt 0`) and XML (`-outfmt 5`) in the browser. No server, and the
+  library makes no network requests of its own: the report never leaves the page.
 - Exports each view as PNG or JPEG, and the table as CSV.
 - The parsers and scoring logic are also published alone, as `blaster-react/core`, which needs
   neither React nor a browser.
@@ -59,7 +59,8 @@ export function QuickStart() {
 ```
 
 A new `source` replaces the report. A blank or missing one shows a placeholder, and a report that
-cannot be read shows its error.
+cannot be read shows its error. A callback of yours that throws is reported with `console.error` and
+changes nothing else.
 
 The props are exported as the type `BlastViewerProps`.
 
@@ -128,7 +129,8 @@ export function Parts({ report }: { report: string | File }) {
 Every part takes a `className`. `SingleAlignment` also takes `lineLength`, the number of alignment
 columns per line (default 60, at least 10).
 
-Two hooks give your components what the parts use:
+Two hooks give your components what the parts use. Both throw when they are called outside a
+`BlastProvider` (or a `BlastViewer`).
 
 - `useBlastReport()` returns a `BlastReportState`: `status` (`'idle'`, `'loading'`, `'ready'` or
   `'error'`), `report` and `error`.
@@ -180,11 +182,42 @@ A `BlastReport` has `queries`, each with `hits`, each with `hsps`. `summarizeHit
 one table row. `loadReport` throws `UnsupportedFormatError` for text that is neither format and
 `BlastParseError` for a damaged report; both extend `BlastError`.
 
+### Core API reference
+
+Everything `blaster-react/core` exports. `blaster-react` exports all of it too.
+
+| Name | What it is |
+| ---- | ---------- |
+| `loadReport(text, { parsers })` | Parses with the first parser that accepts the text |
+| `textParser`, `xmlParser` | The parsers of `-outfmt 0` and `-outfmt 5`, each a `BlastParser` |
+| `summarizeHit(hit, queryLength)` | The `HitSummary` of one table row |
+| `formatScore`, `formatTotalScore`, `formatEValue`, `formatPercent` | Writes a value as the table and the CSV do |
+| `queryCover(hsps, queryLength)` | Percentage of the query the HSPs cover, at most 100 |
+| `hspQueryRange(hsp)` | The `Range` of the query an HSP covers, with `start <= end` |
+| `mergeOverlappingRanges(ranges)` | Merges the ranges that share a residue, sorted by start |
+| `scoreBucket(score)`, `eValueBucket(eValue)` | The `Bucket`, from 1 (weakest) to 5, that colours a hit |
+| `BUCKET_LABELS` | Legend texts of the buckets, under `score` and `evalue`, indexed by `bucket - 1` |
+| `BUCKET_COLORS` | Colours of the buckets, under `color` and `grayscale`, indexed by `bucket - 1` |
+| `residueColor(char)` | Background colour of a residue letter; white for any other character |
+| `residueTextColor(char)` | Black or white, whichever contrasts more with `residueColor(char)` |
+| `BlastError` | Base of the errors below; has a `code` |
+| `UnsupportedFormatError` | No parser accepts the text |
+| `BlastParseError` | A damaged report; has its `format` and, for text, usually the `line` |
+| `BlastLoadError` | The report could not be read, from a `File` for example |
+| `ExportError` | An image or a CSV could not be made or saved |
+
+The types `BlastReport`, `Query`, `Hit`, `Hsp`, `HitSummary`, `Range`, `Bucket`, `BlastParser`,
+`ImageExporter` and `FileSaver` are exported as well.
+
 ## Replacing the image exporter
 
 Images are made with [html-to-image](https://github.com/bubkoo/html-to-image), downloaded only on the
-first export. The built-in exporter makes no network requests, so it does not embed web fonts: an
+first export. The built-in exporter does not embed web fonts, because that means fetching them: an
 exported image uses the fonts installed where it is drawn.
+
+The library's own views hold nothing that would be fetched for an image. What you put in them can:
+html-to-image requests a `background-image: url(...)` of your stylesheet, or an `<img>`, that is
+inside an exported element.
 
 To embed web fonts or external images, or to use another library, pass your own `ImageExporter` to
 `createBlastServices`. This one uses html-to-image with its defaults, which fetch the fonts; add
@@ -214,7 +247,8 @@ export function CustomExporter({ report }: { report: string | File }) {
 ```
 
 Create the `services` object once. A new one on every render loads the report again each time.
-`createBlastServices` also accepts `parsers` and `fileSaver`.
+`createBlastServices` takes a `BlastServiceOverrides`: `imageExporter`, `parsers` and `fileSaver`,
+each optional.
 
 ## Theming
 
@@ -273,8 +307,11 @@ Known limits:
   to tell.
 - Meant for inputs up to about 5 MB. Parsing runs on the main thread and the views are not
   virtualized.
-- Scores and E values can differ slightly between the text and XML reports of one search, because
-  BLAST prints them with different precision.
+- Scores and E values come at the precision each format prints them with, so the text and XML reports
+  of one search can show different values: an E value that the text report prints as `2e-70` is shown
+  as `2.0e-70`, while the XML report gives `2.5e-70`.
+- `blastn` text reports print soft-masked residues in lowercase, which the viewer does not colour; XML
+  reports print them in uppercase. The same alignment can therefore be coloured differently.
 
 ## Differences from BlasterJS
 
