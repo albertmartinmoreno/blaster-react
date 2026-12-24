@@ -498,9 +498,16 @@ it.each([useBlastReport, useBlastSelection, useExport])(
       useHook();
       return null;
     };
-    // React logs the thrown error itself.
+    // React logs the thrown error itself. React 18 also throws it through an event handler, which
+    // jsdom prints as uncaught unless the event is cancelled.
     consoleError.mockImplementation(() => {});
-    expect(() => render(<Lone />)).toThrow('Blast hooks must be used inside <BlastProvider>');
+    const cancel = (event: ErrorEvent) => event.preventDefault();
+    window.addEventListener('error', cancel);
+    try {
+      expect(() => render(<Lone />)).toThrow('Blast hooks must be used inside <BlastProvider>');
+    } finally {
+      window.removeEventListener('error', cancel);
+    }
     consoleError.mockClear();
   },
 );
