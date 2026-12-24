@@ -47,6 +47,16 @@ describe('summarizeHit', () => {
     expect(summary.identityPercent).toBe(67);
   });
 
+  it.each([
+    [999, 99],
+    [1000, 100],
+    [995, 99],
+    [994, 99],
+  ])('reports %i of 1000 identities as %i percent, keeping 100 for a full match', (identities, percent) => {
+    const summary = summarizeHit(hit([hsp({ identities, alignLength: 1000 })]), 200);
+    expect(summary.identityPercent).toBe(percent);
+  });
+
   it('takes identity from the first of equally scored HSPs', () => {
     const tied = hsp({ identities: 10 });
     expect(summarizeHit(hit([weak, tied]), 200).identityPercent).toBe(80);

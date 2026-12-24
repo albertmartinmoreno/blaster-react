@@ -63,6 +63,16 @@ describe('mergeOverlappingRanges', () => {
     ]);
   });
 
+  it('keeps the outer end when several ranges fall inside or extend it', () => {
+    expect(
+      mergeOverlappingRanges([
+        { start: 1, end: 80 },
+        { start: 10, end: 20 },
+        { start: 50, end: 90 },
+      ]),
+    ).toEqual([{ start: 1, end: 90 }]);
+  });
+
   it('returns an empty list for no ranges', () => {
     expect(mergeOverlappingRanges([])).toEqual([]);
   });
